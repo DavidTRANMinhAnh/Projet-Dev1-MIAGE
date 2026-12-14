@@ -18,7 +18,28 @@
 *.zip
 *.tar.gz
 *.rar
+
+# Project files
+.claude/
+*.class
+bin/
+.obsidian/workspace.json
+.obsidian/workspace-mobile.json
+.obsidian/
+.env
+# Raccourcis Google Drive (fichiers virtuels illisibles par Git)
 *.gdoc
+*.gsheet
+*.gslides
+*.gdraw
+*.gform
+*.gmap
+*.gsite
+*.gtable
+*.gjam
+*.gscript
+*.glink
+*.lnk
 
 # virtual machine crash logs, see http://www.java.com/en/download/help/error_hotspot.xml
 hs_err_pid*
