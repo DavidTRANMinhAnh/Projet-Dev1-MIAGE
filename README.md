@@ -14,7 +14,20 @@ Application web de prise de rendez-vous médicaux, sur le modèle de Doctolib. P
 | Sprint 1 | 14 au 20 décembre |
 | Rendu de la phase 1 | dimanche 20 décembre |
 | Sprint 2 | 21 au 27 décembre |
-| Rendu de la phase 2 et audit juridique | lundi 4 janvier |
+| Début de la phase 2 et audit juridique | lundi 4 janvier |
+
+## Releases et livrables
+
+Le projet est découpé en deux releases d'une semaine, une par sprint. Chaque release correspond à un jalon GitHub qui regroupe ses user stories.
+
+| Release | Période | Jalon GitHub | Livrables | Date limite |
+|---|---|---|---|---|
+| Release 1 (Sprint 1) | 14 au 20 décembre | [Sprint 1](https://github.com/DavidTRANMinhAnh/Projet-Dev1-MIAGE/milestone/1) | Backlog produit et backlog de sprint (rendu dans `Documents/Livrables/rendu-phase1_14 12`) | lundi 14 décembre au soir |
+| | | | Sources du code<br>Texte de 2 à 3 pages sur les recommandations juridiques retenues et écartées<br>Document sur l'organisation de gestion de projet<br>Liste de la traduction des demandes client en user stories<br>User stories du backlog de sprint<br>Compte rendu de la rétrospective<br>Review avec le client (démonstration de l'avancée) | dimanche 20 décembre, 00h |
+| Release 2 (Sprint 2) | 21 au 27 décembre | [Sprint 2](https://github.com/DavidTRANMinhAnh/Projet-Dev1-MIAGE/milestone/2) | Sources du code mises à jour avec les user stories du sprint 2<br>Backlog de sprint 2<br>Review avec le client<br>Compte rendu de la rétrospective du sprint 2<br>Prise en compte des recommandations juridiques, pour préparer l'audit | dimanche 27 décembre |
+| Début de la phase 2 | lundi 4 janvier | | Audit juridique avec les M2 Droit du numérique et découverte des fonctionnalités de la phase 2 | lundi 4 janvier |
+
+Les livrables de la release 1 viennent du sujet (`Documents/SujetM1Miage-Phase1.docx`, partie « Rendu attendu »). Le sujet ne fixe pas de rendu écrit pour la release 2 : la liste ci-dessus reprend le rythme Scrum du sprint 1 et reste à confirmer avec le client.
 
 Le backlog est suivi dans les issues du dépôt et dans le GitHub Project « Projet-Dev1 » (vues Backlog et Sprint-Backlog). Chaque user story a sa propre issue, avec des labels pour le lot, la criticité, le sprint et le développeur.
 
