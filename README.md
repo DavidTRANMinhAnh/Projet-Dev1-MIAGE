@@ -62,7 +62,7 @@ La marche à suivre complète est dans le [guide Spring Boot](docs/GUIDE_SPRING_
 
 ## Documentation
 
-- [Guide Spring Boot pour débutants](docs/GUIDE_SPRING_BOOT.md) : MVC, structure des packages, exemple CRUD complet, configuration, erreurs fréquentes
+- [Guide Spring Boot pour débutants](Documents/Aide%20SpringBoot/GUIDE_SPRING_BOOT.md) : MVC, structure des packages, exemple CRUD complet, configuration, erreurs fréquentes
 - `Documents/SujetM1Miage-Phase1.docx` : sujet du projet
 - `Documents/Backlog_DoctoPasLibre_Groupe2.xlsx` : backlog produit
 - `Documents/User_Stories_DoctoPasLibre_Groupe2.docx` : user stories
