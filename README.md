@@ -18,16 +18,87 @@ Application web de prise de rendez-vous médicaux, sur le modèle de Doctolib. P
 
 ## Releases et livrables
 
-Le projet est découpé en deux releases d'une semaine, une par sprint. Chaque release correspond à un jalon GitHub qui regroupe ses user stories.
+Le projet est découpé en deux releases d'une semaine, une par sprint. Le contenu vient de l'onglet « Backlog sprint » du backlog rendu le 14/12 (`Documents/Livrables/rendu-phase1_14 12/Backlog_DoctoPasLibre_Groupe2_1.xlsx`).
 
-| Release | Période | Jalon GitHub | Livrables | Date limite |
+| Release | Période | User stories | Story points | Documents à rendre | Date limite |
+|---|---|---|---|---|---|
+| Release 1 (Sprint 1) | 14 au 20 décembre | 31 US du backlog de sprint 1 ([jalon Sprint 1](https://github.com/DavidTRANMinhAnh/Projet-Dev1-MIAGE/milestone/1)) | 108 | Lundi 14/12 au soir : backlog produit et backlog de sprint (rendus)<br>Dimanche 20/12 : sources du code, texte de 2 à 3 pages sur les recommandations juridiques retenues et écartées, document sur l'organisation de gestion de projet, traduction des demandes client en user stories, US du backlog de sprint, compte rendu de la rétrospective | 20 décembre, 00h |
+| Release 2 (Sprint 2) | 21 au 27 décembre | 26 US restantes du backlog produit ([jalon Sprint 2](https://github.com/DavidTRANMinhAnh/Projet-Dev1-MIAGE/milestone/2)), à arbitrer au sprint planning | 101 | Sources du code mises à jour, backlog de sprint 2, compte rendu de la rétrospective (à confirmer : le sujet ne fixe pas de rendu écrit pour ce sprint) | 27 décembre |
+
+La phase 2 commence le lundi 4 janvier par l'audit juridique avec les M2 Droit du numérique.
+
+### Release 1 : backlog du sprint 1
+
+Vague : 1 = socle à faire en premier, 2 = ensuite, 3 = en dernier. David réalise aussi l'interface graphique.
+
+| ID | User story | Développeur | Vague | Criticité | Difficulté |
+|---|---|---|---|---|---|
+| US.U.I.1 | Déconnexion | Hiba | 1 | 1 | 1 |
+| US.U.NI.1 | Création compte patient | Hiba | 1 | 3 | 3 |
+| US.U.NI.2 | Création compte médecin | Hiba | 1 | 3 | 3 |
+| US.U.NI.3 | Connexion | Hiba | 1 | 3 | 2 |
+| US.P.S.1 | Passage en santé+ | Hiba | 2 | 2 | 5 |
+| US.P.S.2 | Consentements par usage | Hiba | 2 | 3 | 3 |
+| US.TECH.3 | Service de paiement simulé | Hiba | 2 | 2 | 3 |
+| US.U.I.2 | Configuration du compte | Hiba | 2 | 2 | 2 |
+| US.M.1 | Activer / désactiver ses spécialités | Assia | 2 | 3 | 3 |
+| US.M.3 | Politique d'annulation | Assia | 2 | 2 | 3 |
+| US.M.4 | Dépôt des diplômes | Assia | 2 | 3 | 3 |
+| US.MOD.1 | Vérifier un médecin | Assia | 2 | 3 | 4 |
+| US.P.S.9 | Historique des RDV | Assia | 2 | 2 | 2 |
+| US.SP.CHIR.1 | Type de chirurgie | Assia | 2 | 2 | 2 |
+| US.SP.DERM.1 | Orientation esthétique / pathologique | Assia | 2 | 2 | 3 |
+| US.P.S.11 | Espace documents | Assia | 3 | 2 | 4 |
+| US.M.8 | Ordonnance numérique | Yanhua | 2 | 3 | 5 |
+| US.P.S.8 | Prise de RDV avec motif | Yanhua | 2 | 3 | 5 |
+| US.P.S+.10 | Parcours ordonné | Yanhua | 3 | 2 | 6 |
+| US.P.S+.12 | Valider ou remplacer un praticien | Yanhua | 3 | 2 | 4 |
+| US.P.S+.8 | Spécialistes issus de l'ordonnance | Yanhua | 3 | 2 | 4 |
+| US.P.S.10 | Annuler un RDV | Yanhua | 3 | 2 | 4 |
+| US.TECH.1 | Architecture modulaire des spécialités | Sylvain | 1 | 3 | 5 |
+| US.TECH.2 | Persistance des données | Sylvain | 1 | 3 | 5 |
+| US.M.2 | Horaires et honoraires par spécialité | Sylvain | 2 | 3 | 5 |
+| US.P.S.7 | Recherche autour d'une position | Sylvain | 2 | 3 | 4 |
+| US.SP.KINE.1 | Plusieurs RDV sur un même créneau | Sylvain | 2 | 2 | 4 |
+| US.M.10 | Voir mes RDV et mes patients | Sylvain | 3 | 3 | 4 |
+| US.P.S+.6 | Définir mes disponibilités | David | 2 | 2 | 3 |
+| US.U.I.4 | Avertissement urgences | David | 2 | 2 | 1 |
+| US.M.9 | Alerte hors champ de compétence | David | 3 | 2 | 3 |
+
+US.LAB.1 (résultats d'analyses) est sortie du sprint : la première personne qui a fini la prend. Si David est en avance, il peut reprendre US.P.S.10 pour soulager Yanhua.
+
+### Release 2 : US restantes pour le sprint 2
+
+Liste provisoire, triée par lot. Les développeurs seront affectés au sprint planning du 21/12, et les US non terminées du sprint 1 y seront ajoutées.
+
+| ID | User story | Lot | Criticité | Difficulté |
 |---|---|---|---|---|
-| Release 1 (Sprint 1) | 14 au 20 décembre | [Sprint 1](https://github.com/DavidTRANMinhAnh/Projet-Dev1-MIAGE/milestone/1) | Backlog produit et backlog de sprint (rendu dans `Documents/Livrables/rendu-phase1_14 12`) | lundi 14 décembre au soir |
-| | | | Sources du code<br>Texte de 2 à 3 pages sur les recommandations juridiques retenues et écartées<br>Document sur l'organisation de gestion de projet<br>Liste de la traduction des demandes client en user stories<br>User stories du backlog de sprint<br>Compte rendu de la rétrospective<br>Review avec le client (démonstration de l'avancée) | dimanche 20 décembre, 00h |
-| Release 2 (Sprint 2) | 21 au 27 décembre | [Sprint 2](https://github.com/DavidTRANMinhAnh/Projet-Dev1-MIAGE/milestone/2) | Sources du code mises à jour avec les user stories du sprint 2<br>Backlog de sprint 2<br>Review avec le client<br>Compte rendu de la rétrospective du sprint 2<br>Prise en compte des recommandations juridiques, pour préparer l'audit | dimanche 27 décembre |
-| Début de la phase 2 | lundi 4 janvier | | Audit juridique avec les M2 Droit du numérique et découverte des fonctionnalités de la phase 2 | lundi 4 janvier |
-
-Les livrables de la release 1 viennent du sujet (`Documents/SujetM1Miage-Phase1.docx`, partie « Rendu attendu »). Le sujet ne fixe pas de rendu écrit pour la release 2 : la liste ci-dessus reprend le rythme Scrum du sprint 1 et reste à confirmer avec le client.
+| US.U.NI.4 | Mot de passe oublié | 1 - Comptes et paiements | 1 | 3 |
+| US.U.I.3 | Double authentification | 1 - Comptes et paiements | 2 | 5 |
+| US.P.S.3 | Retrait du consentement | 1 - Comptes et paiements | 2 | 2 |
+| US.P.S.4 | Consulter, exporter et corriger mes données | 1 - Comptes et paiements | 2 | 4 |
+| US.P.S.5 | Suppression de mes données de santé | 1 - Comptes et paiements | 2 | 4 |
+| US.P.S.6 | Compte d'un mineur | 1 - Comptes et paiements | 1 | 5 |
+| US.P.S+.1 | Résilier santé+ | 1 - Comptes et paiements | 2 | 2 |
+| US.P.S+.2 | Moyen de paiement | 1 - Comptes et paiements | 2 | 3 |
+| US.P.S+.3 | Sécurité sociale et mutuelle | 1 - Comptes et paiements | 2 | 3 |
+| US.P.S+.4 | Paiement automatique des dépassements | 1 - Comptes et paiements | 2 | 5 |
+| US.P.S.12 | Noter un praticien | 2 - Parcours patient | 1 | 3 |
+| US.P.S+.5 | Recherche avancée | 2 - Parcours patient | 2 | 6 |
+| US.P.S+.7 | Préférences géographiques | 3 - Parcours santé+ | 1 | 2 |
+| US.P.S+.9 | Parcours non ordonné | 3 - Parcours santé+ | 2 | 8 |
+| US.P.S+.11 | Proposition de parcours | 3 - Parcours santé+ | 2 | 5 |
+| US.M.5 | Coordonnées bancaires | 4 - Médecin | 2 | 3 |
+| US.M.6 | Recevoir les paiements | 4 - Médecin | 2 | 5 |
+| US.M.7 | Abonnement premium | 4 - Médecin | 1 | 4 |
+| US.M.11 | Tableau de bord des revenus | 4 - Médecin | 1 | 3 |
+| US.SP.CARD.1 | Suivi du rythme cardiaque | 5 - Spécialités et tiers | 1 | 5 |
+| US.SP.CARD.2 | Programmer une opération | 5 - Spécialités et tiers | 1 | 4 |
+| US.LAB.1 | Envoyer des résultats d'analyses | 5 - Spécialités et tiers | 2 | 5 |
+| US.LAB.2 | Notification de résultats | 5 - Spécialités et tiers | 2 | 3 |
+| US.INF.1 | Suggérer un cabinet infirmier | 5 - Spécialités et tiers | 1 | 3 |
+| US.MOD.2 | Signaler un contenu | 5 - Spécialités et tiers | 1 | 3 |
+| US.MOD.3 | Contester une décision | 5 - Spécialités et tiers | 1 | 3 |
 
 Le backlog est suivi dans les issues du dépôt et dans le GitHub Project « Projet-Dev1 » (vues Backlog et Sprint-Backlog). Chaque user story a sa propre issue, avec des labels pour le lot, la criticité, le sprint et le développeur.
 
