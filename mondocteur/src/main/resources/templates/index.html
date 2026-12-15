@@ -12,10 +12,28 @@
     <title>Accueil - DoctoPasLibre</title>
     <!-- On réutilise la feuille de style existante pour garder le même rendu -->
     <link rel="stylesheet" th:href="@{/css/disponibilites.css}">
+    <style>
+        /* Boutons Connexion / Inscription en haut de la page */
+        .actions-compte {
+            display: flex;
+            justify-content: flex-end;
+            gap: 12px;
+        }
+        /* Un lien <a> stylé comme un bouton : on retire le soulignement */
+        .actions-compte .bouton {
+            text-decoration: none;
+        }
+    </style>
 </head>
 <body>
 
 <main class="conteneur">
+
+    <!-- Accès au compte : les pages /connexion et /inscription restent à créer -->
+    <nav class="actions-compte">
+        <a class="bouton bouton-principal" th:href="@{/connexion}">Connexion</a>
+        <a class="bouton bouton-supprimer" th:href="@{/inscription}">Inscription</a>
+    </nav>
 
     <h1>DoctoPasLibre</h1>
     <p class="intro">Bienvenue sur MonDocteur. Choisissez une page :</p>
