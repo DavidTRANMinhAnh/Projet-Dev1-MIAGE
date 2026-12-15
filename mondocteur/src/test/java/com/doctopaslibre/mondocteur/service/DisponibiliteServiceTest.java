@@ -24,9 +24,10 @@ class DisponibiliteServiceTest {
         service = new DisponibiliteService();
     }
 
-    // Petite méthode utilitaire pour créer une disponibilité
+    // Petite méthode utilitaire pour créer une disponibilité du patient n°1
     private DisponibiliteDto creer(String debut, String fin) {
         DisponibiliteDto dto = new DisponibiliteDto();
+        dto.setCodepatient(1);
         dto.setJoursemaine("Lundi");
         dto.setHeuredebut(LocalTime.parse(debut));
         dto.setHeurefin(LocalTime.parse(fin));

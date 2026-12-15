@@ -15,19 +15,19 @@ import com.doctopaslibre.mondocteur.service.DisponibiliteService;
 import jakarta.validation.Valid;
 
 /**
- * Contrôleur de la page « Mes disponibilités » du médecin (US.P.S+.6).
+ * Contrôleur de la page « Mes disponibilités » du patient Santé+ (US.P.S+.6, #28).
  *
  * Un contrôleur reçoit les requêtes HTTP du navigateur, appelle le service
  * pour faire le travail, puis choisit la page Thymeleaf à afficher.
  *
- * Toutes les URL de ce contrôleur commencent par /medecin/disponibilites.
+ * Toutes les URL de ce contrôleur commencent par /patient/disponibilites.
  */
 @Controller
-@RequestMapping("/medecin/disponibilites")
+@RequestMapping("/patient/disponibilites")
 public class DisponibiliteController {
 
-    // Nom de la vue Thymeleaf : src/main/resources/templates/medecin/disponibilites.html
-    private static final String VUE = "medecin/disponibilites";
+    // Nom de la vue Thymeleaf : src/main/resources/templates/patient/disponibilites.html
+    private static final String VUE = "patient/disponibilites";
 
     // Le service qui contient la logique métier (liste, ajout, suppression)
     private final DisponibiliteService disponibiliteService;
@@ -41,7 +41,7 @@ public class DisponibiliteController {
     }
 
     /**
-     * GET /medecin/disponibilites
+     * GET /patient/disponibilites
      * Affiche la page avec la liste des disponibilités et un formulaire vide.
      */
     @GetMapping
@@ -54,7 +54,7 @@ public class DisponibiliteController {
     }
 
     /**
-     * POST /medecin/disponibilites
+     * POST /patient/disponibilites
      * Reçoit le formulaire rempli et ajoute la disponibilité.
      *
      * @Valid déclenche les contrôles du DTO (@NotNull sur les heures).
@@ -86,16 +86,16 @@ public class DisponibiliteController {
         }
 
         // 3) Succès : on redirige vers la page (évite un double envoi si on actualise)
-        return "redirect:/medecin/disponibilites";
+        return "redirect:/patient/disponibilites";
     }
 
     /**
-     * POST /medecin/disponibilites/supprimer/{index}
+     * POST /patient/disponibilites/supprimer/{index}
      * Supprime la disponibilité à la position "index" dans la liste.
      */
     @PostMapping("/supprimer/{index}")
     public String supprimer(@PathVariable("index") int index) {
         disponibiliteService.supprimer(index);
-        return "redirect:/medecin/disponibilites";
+        return "redirect:/patient/disponibilites";
     }
 }

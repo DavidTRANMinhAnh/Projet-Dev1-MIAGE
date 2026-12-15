@@ -8,11 +8,11 @@ import org.springframework.stereotype.Service;
 import com.doctopaslibre.mondocteur.dto.DisponibiliteDto;
 
 /**
- * Service qui gère les disponibilités d'un médecin (US.P.S+.6).
+ * Service qui gère les disponibilités d'un patient Santé+ (US.P.S+.6, #28).
  *
  * Pour l'instant, les disponibilités sont gardées en mémoire dans une simple liste :
  * elles sont perdues quand l'application redémarre.
- * Quand l'entité Disponibilite (table Supabase "disponibilite") et son repository
+ * Quand l'entité Disponibilitepatient (table Supabase "disponibilitepatient") et son repository
  * seront prêts, il suffira de remplacer la liste par des appels au repository.
  */
 @Service

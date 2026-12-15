@@ -8,15 +8,21 @@ import org.springframework.format.annotation.DateTimeFormat;
 import jakarta.validation.constraints.NotNull;
 
 /**
- * DTO (Data Transfer Object) d'un créneau de disponibilité d'un médecin.
+ * DTO (Data Transfer Object) d'un créneau de disponibilité d'un patient Santé+.
  *
  * Un DTO sert uniquement à transporter les données entre le formulaire HTML
  * (page Thymeleaf) et le contrôleur. Il ne contient aucune logique métier.
  *
- * Les noms des champs reprennent les colonnes de la table "disponibilite"
- * de la base Supabase (dated, joursemaine, heuredebut, heurefin, codespe).
+ * Les noms des champs reprennent les colonnes de la table "disponibilitepatient"
+ * de la base Supabase (code, dated, joursemaine, heuredebut, heurefin, codepatient).
  */
 public class DisponibiliteDto {
+
+    /**
+     * Identifiant du créneau (colonne "code").
+     * Il est attribué par la base : il reste vide tant que le créneau n'est pas enregistré.
+     */
+    private Integer code;
 
     /**
      * Date précise du créneau (facultative).
@@ -26,7 +32,7 @@ public class DisponibiliteDto {
     private LocalDate dated;
 
     /**
-     * Jour de la semaine du créneau (ex. "LUNDI"), pour un créneau qui se répète
+     * Jour de la semaine du créneau (ex. "Lundi"), pour un créneau qui se répète
      * chaque semaine. Facultatif.
      */
     private String joursemaine;
@@ -48,9 +54,11 @@ public class DisponibiliteDto {
     private LocalTime heurefin;
 
     /**
-     * Code de la spécialité concernée par ce créneau. Facultatif.
+     * Code du patient Santé+ à qui appartient ce créneau (colonne "codepatient").
+     * Facultatif pour l'instant : il sera rempli avec le patient connecté
+     * quand l'authentification sera en place.
      */
-    private String codespe;
+    private Integer codepatient;
 
     /**
      * Constructeur vide : obligatoire pour que Spring puisse créer l'objet
@@ -60,6 +68,14 @@ public class DisponibiliteDto {
     }
 
     // ----- Getters et setters (utilisés par Spring et Thymeleaf) -----
+
+    public Integer getCode() {
+        return code;
+    }
+
+    public void setCode(Integer code) {
+        this.code = code;
+    }
 
     public LocalDate getDated() {
         return dated;
@@ -93,11 +109,11 @@ public class DisponibiliteDto {
         this.heurefin = heurefin;
     }
 
-    public String getCodespe() {
-        return codespe;
+    public Integer getCodepatient() {
+        return codepatient;
     }
 
-    public void setCodespe(String codespe) {
-        this.codespe = codespe;
+    public void setCodepatient(Integer codepatient) {
+        this.codepatient = codepatient;
     }
 }

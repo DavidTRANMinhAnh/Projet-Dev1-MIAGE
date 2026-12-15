@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <!--
-    Page "Mes disponibilités" du médecin (US.P.S+.6, issue #28).
+    Page "Mes disponibilités" du patient Santé+ (US.P.S+.6, issue #28).
 
     Données envoyées par le contrôleur (DisponibiliteController) :
       - disponibilites   : List<DisponibiliteDto>, les créneaux déjà enregistrés
@@ -9,7 +9,7 @@
 
     Champs d'un DisponibiliteDto :
       dated (LocalDate), joursemaine (String), heuredebut (LocalTime),
-      heurefin (LocalTime), codespe (String)
+      heurefin (LocalTime), codepatient (Integer)
 -->
 <html lang="fr" xmlns:th="http://www.thymeleaf.org">
 <head>
@@ -24,7 +24,7 @@
 <main class="conteneur">
 
     <h1>Mes disponibilités</h1>
-    <p class="intro">Ajoutez les créneaux pendant lesquels vos patients peuvent prendre rendez-vous.</p>
+    <p class="intro">Indiquez les créneaux pendant lesquels vous êtes disponible pour un rendez-vous.</p>
 
     <!-- Message d'erreur général : affiché seulement si le contrôleur a mis "erreur" dans le modèle -->
     <div class="alerte" th:if="${erreur}" th:text="${erreur}">Message d'erreur</div>
@@ -38,7 +38,7 @@
             Dans le formulaire, *{champ} veut dire "disponibiliteDto.champ".
             th:field remplit automatiquement name, id et value.
         -->
-        <form th:action="@{/medecin/disponibilites}" th:object="${disponibiliteDto}" method="post">
+        <form th:action="@{/patient/disponibilites}" th:object="${disponibiliteDto}" method="post">
 
             <div class="ligne">
                 <!-- Date précise du créneau -->
@@ -80,13 +80,6 @@
                     <input type="time" th:field="*{heurefin}">
                     <span class="erreur-champ" th:if="${#fields.hasErrors('heurefin')}" th:errors="*{heurefin}"></span>
                 </div>
-
-                <!-- Spécialité concernée (code de la spécialité) -->
-                <div class="champ">
-                    <label for="codespe">Spécialité</label>
-                    <input type="text" th:field="*{codespe}" placeholder="Ex : GEN">
-                    <span class="erreur-champ" th:if="${#fields.hasErrors('codespe')}" th:errors="*{codespe}"></span>
-                </div>
             </div>
 
             <button type="submit" class="bouton bouton-principal">Ajouter</button>
@@ -110,7 +103,6 @@
                 <th>Jour</th>
                 <th>Début</th>
                 <th>Fin</th>
-                <th>Spécialité</th>
                 <th>Action</th>
             </tr>
             </thead>
@@ -126,10 +118,9 @@
                 <td th:text="${dispo.joursemaine}">Lundi</td>
                 <td th:text="${dispo.heuredebut != null} ? ${#temporals.format(dispo.heuredebut, 'HH:mm')} : '-'">09:00</td>
                 <td th:text="${dispo.heurefin != null} ? ${#temporals.format(dispo.heurefin, 'HH:mm')} : '-'">12:00</td>
-                <td th:text="${dispo.codespe}">GEN</td>
                 <td>
                     <!-- Un petit formulaire POST par ligne : supprimer modifie les données, donc pas de simple lien GET -->
-                    <form th:action="@{/medecin/disponibilites/supprimer/{index}(index=${iterStat.index})}" method="post">
+                    <form th:action="@{/patient/disponibilites/supprimer/{index}(index=${iterStat.index})}" method="post">
                         <button type="submit" class="bouton bouton-supprimer">Supprimer</button>
                     </form>
                 </td>
