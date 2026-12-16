@@ -3,7 +3,6 @@ package com.doctopaslibre.mondocteur.entity;
 import jakarta.persistence.Column;
 import jakarta.persistence.Embeddable;
 import jakarta.validation.constraints.NotNull;
-import jakarta.validation.constraints.Size;
 
 import java.io.Serial;
 import java.io.Serializable;
@@ -12,30 +11,28 @@ import java.util.Objects;
 @Embeddable
 public class PrescritId implements Serializable {
     @Serial
-    private static final long serialVersionUID = -4185837193465718740L;
-    @Size(max = 50)
+    private static final long serialVersionUID = -4346079656807586292L;
     @NotNull
-    @Column(name = "codespe", nullable = false, length = 50)
-    private String codespe;
+    @Column(name = "codespe", nullable = false)
+    private Integer codespe;
 
-    @Size(max = 50)
     @NotNull
-    @Column(name = "codemedica", nullable = false, length = 50)
-    private String codemedica;
+    @Column(name = "codemedica", nullable = false)
+    private Integer codemedica;
 
-    public String getCodespe() {
+    public Integer getCodespe() {
         return codespe;
     }
 
-    public void setCodespe(String codespe) {
+    public void setCodespe(Integer codespe) {
         this.codespe = codespe;
     }
 
-    public String getCodemedica() {
+    public Integer getCodemedica() {
         return codemedica;
     }
 
-    public void setCodemedica(String codemedica) {
+    public void setCodemedica(Integer codemedica) {
         this.codemedica = codemedica;
     }
 

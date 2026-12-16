@@ -11,9 +11,8 @@ import java.time.LocalTime;
 @Table(name = "rendezvous")
 public class Rendezvous {
     @Id
-    @Size(max = 50)
-    @Column(name = "coderdv", nullable = false, length = 50)
-    private String coderdv;
+    @Column(name = "coderdv", nullable = false)
+    private Integer id;
 
     @Size(max = 50)
     @Column(name = "note", length = 50)
@@ -40,12 +39,27 @@ public class Rendezvous {
     @JoinColumn(name = "codelieu", nullable = false)
     private Lieu codelieu;
 
-    public String getCoderdv() {
-        return coderdv;
+    @NotNull
+    @ManyToOne(fetch = FetchType.LAZY, optional = false)
+    @JoinColumn(name = "code_personnelsante", nullable = false)
+    private Utilisateur codePersonnelsante;
+
+    @NotNull
+    @ManyToOne(fetch = FetchType.LAZY, optional = false)
+    @JoinColumn(name = "codespe", nullable = false)
+    private Specialite codespe;
+
+    @NotNull
+    @ManyToOne(fetch = FetchType.LAZY, optional = false)
+    @JoinColumn(name = "code_patien", nullable = false)
+    private Utilisateur codePatien;
+
+    public Integer getId() {
+        return id;
     }
 
-    public void setCoderdv(String coderdv) {
-        this.coderdv = coderdv;
+    public void setId(Integer id) {
+        this.id = id;
     }
 
     public String getNote() {
@@ -94,6 +108,30 @@ public class Rendezvous {
 
     public void setCodelieu(Lieu codelieu) {
         this.codelieu = codelieu;
+    }
+
+    public Utilisateur getCodePersonnelsante() {
+        return codePersonnelsante;
+    }
+
+    public void setCodePersonnelsante(Utilisateur codePersonnelsante) {
+        this.codePersonnelsante = codePersonnelsante;
+    }
+
+    public Specialite getCodespe() {
+        return codespe;
+    }
+
+    public void setCodespe(Specialite codespe) {
+        this.codespe = codespe;
+    }
+
+    public Utilisateur getCodePatien() {
+        return codePatien;
+    }
+
+    public void setCodePatien(Utilisateur codePatien) {
+        this.codePatien = codePatien;
     }
 
 }

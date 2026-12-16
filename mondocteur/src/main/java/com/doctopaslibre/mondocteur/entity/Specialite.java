@@ -1,16 +1,17 @@
 package com.doctopaslibre.mondocteur.entity;
 
-import jakarta.persistence.*;
-import jakarta.validation.constraints.NotNull;
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.Id;
+import jakarta.persistence.Table;
 import jakarta.validation.constraints.Size;
 
 @Entity
 @Table(name = "specialite")
 public class Specialite {
     @Id
-    @Size(max = 50)
-    @Column(name = "codespe", nullable = false, length = 50)
-    private String codespe;
+    @Column(name = "codespe", nullable = false)
+    private Integer id;
 
     @Size(max = 50)
     @Column(name = "nom", length = 50)
@@ -19,17 +20,12 @@ public class Specialite {
     @Column(name = "capacitemax")
     private Integer capacitemax;
 
-    @NotNull
-    @ManyToOne(fetch = FetchType.LAZY, optional = false)
-    @JoinColumn(name = "coderdv", nullable = false)
-    private Rendezvous coderdv;
-
-    public String getCodespe() {
-        return codespe;
+    public Integer getId() {
+        return id;
     }
 
-    public void setCodespe(String codespe) {
-        this.codespe = codespe;
+    public void setId(Integer id) {
+        this.id = id;
     }
 
     public String getNom() {
@@ -46,14 +42,6 @@ public class Specialite {
 
     public void setCapacitemax(Integer capacitemax) {
         this.capacitemax = capacitemax;
-    }
-
-    public Rendezvous getCoderdv() {
-        return coderdv;
-    }
-
-    public void setCoderdv(Rendezvous coderdv) {
-        this.coderdv = coderdv;
     }
 
 }

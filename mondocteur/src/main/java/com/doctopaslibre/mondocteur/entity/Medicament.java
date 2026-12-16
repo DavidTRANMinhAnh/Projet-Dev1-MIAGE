@@ -10,20 +10,19 @@ import jakarta.validation.constraints.Size;
 @Table(name = "medicament")
 public class Medicament {
     @Id
-    @Size(max = 50)
-    @Column(name = "codemedica", nullable = false, length = 50)
-    private String codemedica;
+    @Column(name = "codemedica", nullable = false)
+    private Integer id;
 
     @Size(max = 50)
     @Column(name = "nom", length = 50)
     private String nom;
 
-    public String getCodemedica() {
-        return codemedica;
+    public Integer getId() {
+        return id;
     }
 
-    public void setCodemedica(String codemedica) {
-        this.codemedica = codemedica;
+    public void setId(Integer id) {
+        this.id = id;
     }
 
     public String getNom() {

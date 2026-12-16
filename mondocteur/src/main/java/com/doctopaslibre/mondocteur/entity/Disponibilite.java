@@ -11,9 +11,8 @@ import java.time.LocalTime;
 @Table(name = "disponibilite")
 public class Disponibilite {
     @Id
-    @Size(max = 50)
-    @Column(name = "code", nullable = false, length = 50)
-    private String code;
+    @Column(name = "code", nullable = false)
+    private Integer id;
 
     @Column(name = "dated")
     private LocalDate dated;
@@ -43,12 +42,12 @@ public class Disponibilite {
     @JoinColumn(name = "codespe", nullable = false)
     private Specialite codespe;
 
-    public String getCode() {
-        return code;
+    public Integer getId() {
+        return id;
     }
 
-    public void setCode(String code) {
-        this.code = code;
+    public void setId(Integer id) {
+        this.id = id;
     }
 
     public LocalDate getDated() {

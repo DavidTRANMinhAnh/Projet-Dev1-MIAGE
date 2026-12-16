@@ -1,16 +1,17 @@
 package com.doctopaslibre.mondocteur.entity;
 
-import jakarta.persistence.*;
-import jakarta.validation.constraints.NotNull;
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.Id;
+import jakarta.persistence.Table;
 import jakarta.validation.constraints.Size;
 
 @Entity
 @Table(name = "utilisateur")
 public class Utilisateur {
     @Id
-    @Size(max = 50)
-    @Column(name = "code", nullable = false, length = 50)
-    private String code;
+    @Column(name = "code", nullable = false)
+    private Integer id;
 
     @Size(max = 50)
     @Column(name = "coordonnees_banque", length = 50)
@@ -48,22 +49,12 @@ public class Utilisateur {
     @Column(name = "role", length = 50)
     private String role;
 
-    @NotNull
-    @ManyToOne(fetch = FetchType.LAZY, optional = false)
-    @JoinColumn(name = "coderdv", nullable = false)
-    private Rendezvous coderdv;
-
-    @NotNull
-    @ManyToOne(fetch = FetchType.LAZY, optional = false)
-    @JoinColumn(name = "coderdv_1", nullable = false)
-    private Rendezvous coderdv1;
-
-    public String getCode() {
-        return code;
+    public Integer getId() {
+        return id;
     }
 
-    public void setCode(String code) {
-        this.code = code;
+    public void setId(Integer id) {
+        this.id = id;
     }
 
     public String getCoordonneesBanque() {
@@ -136,22 +127,6 @@ public class Utilisateur {
 
     public void setRole(String role) {
         this.role = role;
-    }
-
-    public Rendezvous getCoderdv() {
-        return coderdv;
-    }
-
-    public void setCoderdv(Rendezvous coderdv) {
-        this.coderdv = coderdv;
-    }
-
-    public Rendezvous getCoderdv1() {
-        return coderdv1;
-    }
-
-    public void setCoderdv1(Rendezvous coderdv1) {
-        this.coderdv1 = coderdv1;
     }
 
 }

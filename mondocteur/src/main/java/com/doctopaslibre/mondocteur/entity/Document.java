@@ -12,9 +12,8 @@ import java.time.LocalDate;
 @Table(name = "document")
 public class Document {
     @Id
-    @Size(max = 50)
-    @Column(name = "id", nullable = false, length = 50)
-    private String id;
+    @Column(name = "id", nullable = false)
+    private Integer id;
 
     @Size(max = 50)
     @Column(name = "nom", length = 50)
@@ -30,11 +29,11 @@ public class Document {
     @Column(name = "datecreation")
     private LocalDate datecreation;
 
-    public String getId() {
+    public Integer getId() {
         return id;
     }
 
-    public void setId(String id) {
+    public void setId(Integer id) {
         this.id = id;
     }
 

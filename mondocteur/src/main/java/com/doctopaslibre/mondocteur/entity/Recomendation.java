@@ -8,9 +8,8 @@ import jakarta.validation.constraints.Size;
 @Table(name = "recomendation")
 public class Recomendation {
     @Id
-    @Size(max = 50)
-    @Column(name = "code", nullable = false, length = 50)
-    private String code;
+    @Column(name = "code", nullable = false)
+    private Integer id;
 
     @Size(max = 50)
     @Column(name = "description", length = 50)
@@ -31,12 +30,12 @@ public class Recomendation {
     @JoinColumn(name = "coderdv", nullable = false)
     private Rendezvous coderdv;
 
-    public String getCode() {
-        return code;
+    public Integer getId() {
+        return id;
     }
 
-    public void setCode(String code) {
-        this.code = code;
+    public void setId(Integer id) {
+        this.id = id;
     }
 
     public String getDescription() {

@@ -3,7 +3,6 @@ package com.doctopaslibre.mondocteur.entity;
 import jakarta.persistence.Column;
 import jakarta.persistence.Embeddable;
 import jakarta.validation.constraints.NotNull;
-import jakarta.validation.constraints.Size;
 
 import java.io.Serial;
 import java.io.Serializable;
@@ -12,30 +11,28 @@ import java.util.Objects;
 @Embeddable
 public class PartagerId implements Serializable {
     @Serial
-    private static final long serialVersionUID = -5559049264671545507L;
-    @Size(max = 50)
+    private static final long serialVersionUID = 1015029313529782326L;
     @NotNull
-    @Column(name = "code", nullable = false, length = 50)
-    private String code;
+    @Column(name = "code", nullable = false)
+    private Integer code;
 
-    @Size(max = 50)
     @NotNull
-    @Column(name = "id", nullable = false, length = 50)
-    private String id;
+    @Column(name = "id", nullable = false)
+    private Integer id;
 
-    public String getCode() {
+    public Integer getCode() {
         return code;
     }
 
-    public void setCode(String code) {
+    public void setCode(Integer code) {
         this.code = code;
     }
 
-    public String getId() {
+    public Integer getId() {
         return id;
     }
 
-    public void setId(String id) {
+    public void setId(Integer id) {
         this.id = id;
     }
 

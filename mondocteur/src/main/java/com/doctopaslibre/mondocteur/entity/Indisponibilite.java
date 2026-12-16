@@ -2,7 +2,6 @@ package com.doctopaslibre.mondocteur.entity;
 
 import jakarta.persistence.*;
 import jakarta.validation.constraints.NotNull;
-import jakarta.validation.constraints.Size;
 
 import java.time.LocalDate;
 import java.time.LocalTime;
@@ -11,9 +10,8 @@ import java.time.LocalTime;
 @Table(name = "indisponibilite")
 public class Indisponibilite {
     @Id
-    @Size(max = 50)
-    @Column(name = "code", nullable = false, length = 50)
-    private String code;
+    @Column(name = "code", nullable = false)
+    private Integer id;
 
     @Column(name = "datedebut")
     private LocalDate datedebut;
@@ -37,12 +35,12 @@ public class Indisponibilite {
     @JoinColumn(name = "codespe", nullable = false)
     private Specialite codespe;
 
-    public String getCode() {
-        return code;
+    public Integer getId() {
+        return id;
     }
 
-    public void setCode(String code) {
-        this.code = code;
+    public void setId(Integer id) {
+        this.id = id;
     }
 
     public LocalDate getDatedebut() {

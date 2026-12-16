@@ -10,9 +10,8 @@ import jakarta.validation.constraints.Size;
 @Table(name = "lieu")
 public class Lieu {
     @Id
-    @Size(max = 50)
-    @Column(name = "codelieu", nullable = false, length = 50)
-    private String codelieu;
+    @Column(name = "codelieu", nullable = false)
+    private Integer id;
 
     @Size(max = 50)
     @Column(name = "rue", length = 50)
@@ -38,12 +37,12 @@ public class Lieu {
     @Column(name = "distancedepacement_", length = 50)
     private String distancedepacement;
 
-    public String getCodelieu() {
-        return codelieu;
+    public Integer getId() {
+        return id;
     }
 
-    public void setCodelieu(String codelieu) {
-        this.codelieu = codelieu;
+    public void setId(Integer id) {
+        this.id = id;
     }
 
     public String getRue() {
