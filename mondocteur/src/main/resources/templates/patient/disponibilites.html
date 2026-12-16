@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<!--
+    Page "Mes disponibilités" du patient Santé+ (US.P.S+.6, issue #28).
+
+    Données envoyées par le contrôleur (DisponibiliteController) :
+      - disponibilites   : List<DisponibiliteDto>, les créneaux déjà enregistrés
+      - disponibiliteDto : objet vide lié au formulaire d'ajout (th:object)
+      - erreur           : String facultatif, message d'erreur général
+
+    Champs d'un DisponibiliteDto :
+      dated (LocalDate), joursemaine (String), heuredebut (LocalTime),
+      heurefin (LocalTime), codepatient (Integer)
+-->
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Mes disponibilités - DoctoPasLibre</title>
+    <!-- @{...} construit l'URL à partir de la racine de l'application -->
+    <link rel="stylesheet" th:href="@{/css/disponibilites.css}">
+</head>
+<body>
+
+<main class="conteneur">
+
+    <h1>Mes disponibilités</h1>
+    <p class="intro">Indiquez les créneaux pendant lesquels vous êtes disponible pour un rendez-vous.</p>
+
+    <!-- Message d'erreur général : affiché seulement si le contrôleur a mis "erreur" dans le modèle -->
+    <div class="alerte" th:if="${erreur}" th:text="${erreur}">Message d'erreur</div>
+
+    <!-- ===================== Formulaire d'ajout ===================== -->
+    <section class="carte">
+        <h2>Ajouter un créneau</h2>
+
+        <!--
+            th:object relie le formulaire à l'objet "disponibiliteDto".
+            Dans le formulaire, *{champ} veut dire "disponibiliteDto.champ".
+            th:field remplit automatiquement name, id et value.
+        -->
+        <form th:action="@{/patient/disponibilites}" th:object="${disponibiliteDto}" method="post">
+
+            <div class="ligne">
+                <!-- Date précise du créneau -->
+                <div class="champ">
+                    <label for="dated">Date</label>
+                    <input type="date" th:field="*{dated}">
+                    <!-- th:errors affiche le message de validation du champ, s'il y en a un -->
+                    <span class="erreur-champ" th:if="${#fields.hasErrors('dated')}" th:errors="*{dated}"></span>
+                </div>
+
+                <!-- Jour de la semaine -->
+                <div class="champ">
+                    <label for="joursemaine">Jour de la semaine</label>
+                    <select th:field="*{joursemaine}">
+                        <option value="">-- Choisir --</option>
+                        <option value="Lundi">Lundi</option>
+                        <option value="Mardi">Mardi</option>
+                        <option value="Mercredi">Mercredi</option>
+                        <option value="Jeudi">Jeudi</option>
+                        <option value="Vendredi">Vendredi</option>
+                        <option value="Samedi">Samedi</option>
+                        <option value="Dimanche">Dimanche</option>
+                    </select>
+                    <span class="erreur-champ" th:if="${#fields.hasErrors('joursemaine')}" th:errors="*{joursemaine}"></span>
+                </div>
+            </div>
+
+            <div class="ligne">
+                <!-- Heure de début -->
+                <div class="champ">
+                    <label for="heuredebut">Heure de début</label>
+                    <input type="time" th:field="*{heuredebut}">
+                    <span class="erreur-champ" th:if="${#fields.hasErrors('heuredebut')}" th:errors="*{heuredebut}"></span>
+                </div>
+
+                <!-- Heure de fin -->
+                <div class="champ">
+                    <label for="heurefin">Heure de fin</label>
+                    <input type="time" th:field="*{heurefin}">
+                    <span class="erreur-champ" th:if="${#fields.hasErrors('heurefin')}" th:errors="*{heurefin}"></span>
+                </div>
+            </div>
+
+            <button type="submit" class="bouton bouton-principal">Ajouter</button>
+        </form>
+    </section>
+
+    <!-- ===================== Liste des créneaux ===================== -->
+    <section class="carte">
+        <h2>Mes créneaux</h2>
+
+        <!-- Message affiché quand la liste est vide (ou absente) -->
+        <p class="vide" th:if="${#lists.isEmpty(disponibilites)}">
+            Vous n'avez encore défini aucune disponibilité.
+        </p>
+
+        <!-- Le tableau n'est affiché que s'il y a au moins un créneau -->
+        <table th:unless="${#lists.isEmpty(disponibilites)}">
+            <thead>
+            <tr>
+                <th>Date</th>
+                <th>Jour</th>
+                <th>Début</th>
+                <th>Fin</th>
+                <th>Action</th>
+            </tr>
+            </thead>
+            <tbody>
+            <!--
+                th:each répète la ligne pour chaque créneau.
+                "dispo" est le créneau courant, "iterStat" donne des infos sur la boucle :
+                iterStat.index est la position (0, 1, 2...), utilisée pour supprimer.
+            -->
+            <tr th:each="dispo, iterStat : ${disponibilites}">
+                <!-- #temporals.format met les dates et heures au format français -->
+                <td th:text="${dispo.dated != null} ? ${#temporals.format(dispo.dated, 'dd/MM/yyyy')} : '-'">15/12/2026</td>
+                <td th:text="${dispo.joursemaine}">Lundi</td>
+                <td th:text="${dispo.heuredebut != null} ? ${#temporals.format(dispo.heuredebut, 'HH:mm')} : '-'">09:00</td>
+                <td th:text="${dispo.heurefin != null} ? ${#temporals.format(dispo.heurefin, 'HH:mm')} : '-'">12:00</td>
+                <td>
+                    <!-- Un petit formulaire POST par ligne : supprimer modifie les données, donc pas de simple lien GET -->
+                    <form th:action="@{/patient/disponibilites/supprimer/{index}(index=${iterStat.index})}" method="post">
+                        <button type="submit" class="bouton bouton-supprimer">Supprimer</button>
+                    </form>
+                </td>
+            </tr>
+            </tbody>
+        </table>
+    </section>
+
+</main>
+
+</body>
+</html>
