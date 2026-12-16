@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<!--
+    Administration des comptes (AdministrateurController, GET /admin/utilisateurs).
+    Réservée au rôle ADMINISTRATEUR.
+
+    Données envoyées par le contrôleur :
+      - utilisateurs  : List<Utilisateur>
+      - roles         : Role[] (valeurs possibles de la liste déroulante)
+      - emailConnecte : e-mail de l'administrateur connecté
+      - succes/erreur : messages après une action (flash attributes)
+    Volontairement, seules les informations de compte sont affichées :
+    aucune donnée de santé (recommandation juridique).
+-->
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Administration - DoctoPasLibre</title>
+    <link rel="icon" type="image/svg+xml" th:href="@{/img/logo.svg}">
+    <link rel="stylesheet" th:href="@{/css/disponibilites.css}">
+    <style>
+        .barre-admin { display: flex; justify-content: space-between; align-items: center; gap: 16px; }
+        .barre-admin form { margin: 0; }
+        .succes { background: #e6f6f2; color: #0d4f47; padding: 12px 16px; border-radius: 4px; margin-bottom: 20px; }
+        .role-form { display: flex; gap: 8px; align-items: center; margin: 0; }
+        .role-form select { padding: 6px; }
+        .moi { color: var(--gris); font-style: italic; }
+        .code { font-family: monospace; font-size: .85em; color: var(--gris); }
+    </style>
+</head>
+<body>
+
+<main class="conteneur">
+
+    <div class="barre-admin">
+        <h1>Administration des comptes</h1>
+        <form th:action="@{/deconnexion}" method="post">
+            <span th:text="${emailConnecte}">admin@exemple.fr</span>
+            <button type="submit" class="bouton bouton-supprimer">Se déconnecter</button>
+        </form>
+    </div>
+
+    <div class="succes" th:if="${succes}" th:text="${succes}">Message de succès</div>
+    <div class="alerte" th:if="${erreur}" th:text="${erreur}">Message d'erreur</div>
+
+    <!-- ===================== Liste des comptes ===================== -->
+    <section class="carte">
+        <h2>Comptes (<span th:text="${#lists.size(utilisateurs)}">0</span>)</h2>
+
+        <p class="vide" th:if="${#lists.isEmpty(utilisateurs)}">Aucun compte.</p>
+
+        <table th:unless="${#lists.isEmpty(utilisateurs)}">
+            <thead>
+            <tr>
+                <th>E-mail</th>
+                <th>Code</th>
+                <th>Abonnement</th>
+                <th>Rôle</th>
+                <th>Action</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:each="u : ${utilisateurs}" th:with="estMoi=${u.adressemail != null and #strings.equalsIgnoreCase(u.adressemail, emailConnecte)}">
+                <td th:text="${u.adressemail} ?: '-'">patient@exemple.fr</td>
+                <td class="code" th:text="${u.code}">PAT-1</td>
+                <td th:text="${u.abonement} ?: '-'">SANTE_PLUS</td>
+                <td>
+                    <!-- L'administrateur connecté ne peut pas changer son propre rôle -->
+                    <span th:if="${estMoi}" th:text="${u.role}">ADMINISTRATEUR</span>
+                    <form class="role-form" th:unless="${estMoi}" method="post"
+                          th:action="@{/admin/utilisateurs/{code}/role(code=${u.code})}">
+                        <select name="role">
+                            <option th:each="r : ${roles}" th:value="${r.name()}" th:text="${r.name()}"
+                                    th:selected="${r.name() == u.role}">PATIENT</option>
+                        </select>
+                        <button type="submit" class="bouton bouton-principal">Changer</button>
+                    </form>
+                </td>
+                <td>
+                    <span class="moi" th:if="${estMoi}">vous</span>
+                    <form th:unless="${estMoi}" method="post"
+                          th:action="@{/admin/utilisateurs/{code}/supprimer(code=${u.code})}"
+                          onsubmit="return confirm('Supprimer définitivement ce compte ?');">
+                        <button type="submit" class="bouton bouton-supprimer">Supprimer</button>
+                    </form>
+                </td>
+            </tr>
+            </tbody>
+        </table>
+    </section>
+
+    <!-- ===================== Nouvel administrateur ===================== -->
+    <section class="carte">
+        <h2>Créer un administrateur</h2>
+        <form th:action="@{/admin/administrateurs}" method="post">
+            <div class="ligne">
+                <div class="champ">
+                    <label for="email">Adresse e-mail</label>
+                    <input type="email" id="email" name="email" th:value="${emailSaisi}" required>
+                </div>
+                <div class="champ">
+                    <label for="motDePasse">Mot de passe</label>
+                    <input type="password" id="motDePasse" name="motDePasse" autocomplete="new-password" required>
+                </div>
+            </div>
+            <p class="vide">12 caractères minimum, dont une majuscule, une minuscule, un chiffre et un caractère spécial.</p>
+            <button type="submit" class="bouton bouton-principal">Créer</button>
+        </form>
+    </section>
+
+</main>
+
+</body>
+</html>
