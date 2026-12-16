@@ -4,12 +4,13 @@
 
     Données envoyées par le contrôleur (DisponibiliteController) :
       - disponibilites   : List<DisponibiliteDto>, les créneaux déjà enregistrés
-      - disponibiliteDto : objet vide lié au formulaire d'ajout (th:object)
+      - disponibiliteDto : objet lié au formulaire (th:object) ; vide pour un ajout,
+                           prérempli (avec son code) pour une modification
       - erreur           : String facultatif, message d'erreur général
 
     Champs d'un DisponibiliteDto :
-      dated (LocalDate), joursemaine (String), heuredebut (LocalTime),
-      heurefin (LocalTime), codepatient (Integer)
+      code (String), dateD (LocalDate), jourSemaine (String), heureDebut (LocalTime),
+      heureFin (LocalTime), codePatient (String)
 -->
 <html lang="fr" xmlns:th="http://www.thymeleaf.org">
 <head>
@@ -29,9 +30,10 @@
     <!-- Message d'erreur général : affiché seulement si le contrôleur a mis "erreur" dans le modèle -->
     <div class="alerte" th:if="${erreur}" th:text="${erreur}">Message d'erreur</div>
 
-    <!-- ===================== Formulaire d'ajout ===================== -->
-    <section class="carte">
-        <h2>Ajouter un créneau</h2>
+    <!-- ===================== Formulaire d'ajout / de modification ===================== -->
+    <!-- "enModification" est vrai quand le DTO a déjà un code (page ouverte par /modifier/{code}) -->
+    <section class="carte" th:with="enModification=${disponibiliteDto.code != null and !#strings.isEmpty(disponibiliteDto.code)}">
+        <h2 th:text="${enModification} ? 'Modifier le créneau' : 'Ajouter un créneau'">Ajouter un créneau</h2>
 
         <!--
             th:object relie le formulaire à l'objet "disponibiliteDto".
@@ -40,19 +42,31 @@
         -->
         <form th:action="@{/patient/disponibilites}" th:object="${disponibiliteDto}" method="post">
 
+            <!-- Code de la disponibilité : vide pour un ajout, rempli pour une modification -->
+            <input type="hidden" th:field="*{code}">
+
+            <div class="ligne">
+                <!-- Code du patient : temporaire, en attendant la connexion (il viendra alors de la session) -->
+                <div class="champ">
+                    <label for="codePatient">Code patient</label>
+                    <input type="text" th:field="*{codePatient}">
+                    <span class="erreur-champ" th:if="${#fields.hasErrors('codePatient')}" th:errors="*{codePatient}"></span>
+                </div>
+            </div>
+
             <div class="ligne">
                 <!-- Date précise du créneau -->
                 <div class="champ">
-                    <label for="dated">Date</label>
-                    <input type="date" th:field="*{dated}">
+                    <label for="dateD">Date</label>
+                    <input type="date" th:field="*{dateD}">
                     <!-- th:errors affiche le message de validation du champ, s'il y en a un -->
-                    <span class="erreur-champ" th:if="${#fields.hasErrors('dated')}" th:errors="*{dated}"></span>
+                    <span class="erreur-champ" th:if="${#fields.hasErrors('dateD')}" th:errors="*{dateD}"></span>
                 </div>
 
                 <!-- Jour de la semaine -->
                 <div class="champ">
-                    <label for="joursemaine">Jour de la semaine</label>
-                    <select th:field="*{joursemaine}">
+                    <label for="jourSemaine">Jour de la semaine</label>
+                    <select th:field="*{jourSemaine}">
                         <option value="">-- Choisir --</option>
                         <option value="Lundi">Lundi</option>
                         <option value="Mardi">Mardi</option>
@@ -62,27 +76,30 @@
                         <option value="Samedi">Samedi</option>
                         <option value="Dimanche">Dimanche</option>
                     </select>
-                    <span class="erreur-champ" th:if="${#fields.hasErrors('joursemaine')}" th:errors="*{joursemaine}"></span>
+                    <span class="erreur-champ" th:if="${#fields.hasErrors('jourSemaine')}" th:errors="*{jourSemaine}"></span>
                 </div>
             </div>
 
             <div class="ligne">
                 <!-- Heure de début -->
                 <div class="champ">
-                    <label for="heuredebut">Heure de début</label>
-                    <input type="time" th:field="*{heuredebut}">
-                    <span class="erreur-champ" th:if="${#fields.hasErrors('heuredebut')}" th:errors="*{heuredebut}"></span>
+                    <label for="heureDebut">Heure de début</label>
+                    <input type="time" th:field="*{heureDebut}">
+                    <span class="erreur-champ" th:if="${#fields.hasErrors('heureDebut')}" th:errors="*{heureDebut}"></span>
                 </div>
 
                 <!-- Heure de fin -->
                 <div class="champ">
-                    <label for="heurefin">Heure de fin</label>
-                    <input type="time" th:field="*{heurefin}">
-                    <span class="erreur-champ" th:if="${#fields.hasErrors('heurefin')}" th:errors="*{heurefin}"></span>
+                    <label for="heureFin">Heure de fin</label>
+                    <input type="time" th:field="*{heureFin}">
+                    <span class="erreur-champ" th:if="${#fields.hasErrors('heureFin')}" th:errors="*{heureFin}"></span>
                 </div>
             </div>
 
-            <button type="submit" class="bouton bouton-principal">Ajouter</button>
+            <button type="submit" class="bouton bouton-principal"
+                    th:text="${enModification} ? 'Enregistrer' : 'Ajouter'">Ajouter</button>
+            <!-- Annuler la modification : retour au formulaire vide -->
+            <a class="bouton bouton-annuler" th:if="${enModification}" th:href="@{/patient/disponibilites}">Annuler</a>
         </form>
     </section>
 
@@ -109,18 +126,20 @@
             <tbody>
             <!--
                 th:each répète la ligne pour chaque créneau.
-                "dispo" est le créneau courant, "iterStat" donne des infos sur la boucle :
-                iterStat.index est la position (0, 1, 2...), utilisée pour supprimer.
+                "dispo" est le créneau courant ; dispo.code est son identifiant, utilisé pour supprimer.
             -->
-            <tr th:each="dispo, iterStat : ${disponibilites}">
+            <tr th:each="dispo : ${disponibilites}">
                 <!-- #temporals.format met les dates et heures au format français -->
-                <td th:text="${dispo.dated != null} ? ${#temporals.format(dispo.dated, 'dd/MM/yyyy')} : '-'">15/12/2026</td>
-                <td th:text="${dispo.joursemaine}">Lundi</td>
-                <td th:text="${dispo.heuredebut != null} ? ${#temporals.format(dispo.heuredebut, 'HH:mm')} : '-'">09:00</td>
-                <td th:text="${dispo.heurefin != null} ? ${#temporals.format(dispo.heurefin, 'HH:mm')} : '-'">12:00</td>
-                <td>
+                <td th:text="${dispo.dateD != null} ? ${#temporals.format(dispo.dateD, 'dd/MM/yyyy')} : '-'">15/12/2026</td>
+                <td th:text="${dispo.jourSemaine}">Lundi</td>
+                <td th:text="${dispo.heureDebut != null} ? ${#temporals.format(dispo.heureDebut, 'HH:mm')} : '-'">09:00</td>
+                <td th:text="${dispo.heureFin != null} ? ${#temporals.format(dispo.heureFin, 'HH:mm')} : '-'">12:00</td>
+                <td class="actions">
+                    <!-- Modifier : simple lien GET, il ne fait qu'ouvrir le formulaire prérempli -->
+                    <a class="bouton bouton-modifier"
+                       th:href="@{/patient/disponibilites/modifier/{code}(code=${dispo.code})}">Modifier</a>
                     <!-- Un petit formulaire POST par ligne : supprimer modifie les données, donc pas de simple lien GET -->
-                    <form th:action="@{/patient/disponibilites/supprimer/{index}(index=${iterStat.index})}" method="post">
+                    <form th:action="@{/patient/disponibilites/supprimer/{code}(code=${dispo.code})}" method="post">
                         <button type="submit" class="bouton bouton-supprimer">Supprimer</button>
                     </form>
                 </td>
