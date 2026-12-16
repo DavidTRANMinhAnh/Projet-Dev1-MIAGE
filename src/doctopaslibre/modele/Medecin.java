@@ -139,7 +139,7 @@ public class Medecin extends Utilisateur
 		}
 
 	/*----- US.M.3 -----*/
-	// US.M.3 : le médecin choisit sa règle (séance due ou blocage) et son délai.
+	// US.M.3 : le médecin choisit sa règle (un blocage de la réservation en ligne) et son délai.
 	// DÉCISION SANS ACCORD : MÉTHODE AJOUTÉE (MÊME NOM, AUTRE PARAMÈTRE). AVANT : IL N'Y AVAIT QUE LA VERSION (String) CI-DESSOUS, VIDE.
 	// LA RÈGLE EST RANGÉE, ET LE TEXTE À AFFICHER AUX PATIENTS EST MIS À JOUR EN MÊME TEMPS ("politique affichée avant réservation").
 	public void definirPolitiqueAnnulation (PolitiqueAnnulation regle)
