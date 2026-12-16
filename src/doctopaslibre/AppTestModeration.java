@@ -62,6 +62,31 @@ public class AppTestModeration
 		martin.deposerDiplome(new Document("D2", "Scan", "scan.jpeg"));
 		verifier("Image acceptee", martin.getDiplomes().size() == 2);
 		verifier("Statut visible : en attente", martin.getStatutVerification() == StatutVerification.EN_ATTENTE);
+
+		/*----- US.MOD.1 : vérification d'un médecin -----*/
+		System.out.println("\n----- US.MOD.1 : verification d'un medecin -----");
+		List<Utilisateur> tous = depot.lister();
+		verifier("Le moderateur voit la demande en attente", vincent.demandesEnAttente(tous).size() == 1);
+		verifier("Pas valide tant que les diplomes ne sont pas verifies", !vincent.verifierMedecin(martin) && !martin.estValide());
+		vincent.verifierDocument(doctorat);
+		verifier("Un diplome sur deux verifie : pas encore valide", !vincent.verifierMedecin(martin));
+		vincent.refuserMedecin(martin, "");
+		verifier("Refus impossible sans motif", martin.getStatutVerification() == StatutVerification.EN_ATTENTE);
+		vincent.refuserMedecin(martin, "Scan illisible");
+		verifier("Refus avec motif", martin.getStatutVerification() == StatutVerification.REFUSE && martin.getMotifRefus().equals("Scan illisible"));
+		verifier("Plus de demande en attente", vincent.demandesEnAttente(tous).size() == 0);
+		martin.deposerDiplome(new Document("D3", "Nouveau scan", "nouveau.pdf"));
+		verifier("Nouveau depot : le medecin repasse en attente", martin.getStatutVerification() == StatutVerification.EN_ATTENTE && martin.getMotifRefus() == null);
+		for (Document d : martin.getDiplomes())
+			vincent.verifierDocument(d);
+		verifier("Tous les diplomes verifies : medecin valide", vincent.verifierMedecin(martin) && martin.estValide());
+		verifier("Le moderateur n'a pas acces au dossier d'un patient", !ControleAcces.peutConsulterDossier(vincent, camille));
+
+		Medecin faux = new Medecin("MED-9", "Faux", "Docteur", "faux@mail.fr", OutilsMotDePasse.hacher("CardioLogue26!"), "123");
+		faux.deposerDiplome(new Document("F1", "Diplome", "f.pdf"));
+		vincent.verifierDocument(faux.getDiplomes().get(0));
+		verifier("RPPS invalide : medecin refuse avec motif",
+				 !vincent.verifierMedecin(faux) && faux.getStatutVerification() == StatutVerification.REFUSE && faux.getMotifRefus() != null);
 		}
 
 } /*----- Fin de la classe AppTestModeration -----*/
