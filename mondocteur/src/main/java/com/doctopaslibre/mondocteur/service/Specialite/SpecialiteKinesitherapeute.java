@@ -2,11 +2,11 @@ package com.doctopaslibre.mondocteur.service.Specialite;
 
 import com.doctopaslibre.mondocteur.service.Specialite.StrategieRdv.StrategieMultiRdv;
 
-public class Specialitekinesitherapeute extends Specialite{
+public class SpecialiteKinesitherapeute extends Specialite{
 
 
 
-    public Specialitekinesitherapeute() {
+    public SpecialiteKinesitherapeute() {
         super(new StrategieMultiRdv());
     }
 }
