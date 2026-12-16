@@ -48,6 +48,20 @@ public class AppTestModeration
 		verifier("Annulation a 30 h : la regle ne s'applique pas", !martin.getRegleAnnulation().estAppliquee(30));
 		martin.definirPolitiqueAnnulation(new PolitiqueAnnulation(PolitiqueAnnulation.BLOCAGE, 48));
 		verifier("Le medecin peut changer le delai", martin.getPolitique().contains("48 h") && martin.getRegleAnnulation().getDelaiHeures() == 48);
+
+		/*----- US.M.4 : dépôt des diplômes -----*/
+		System.out.println("\n----- US.M.4 : depot des diplomes -----");
+		Document doctorat = new Document("D1", "Doctorat en medecine", "doctorat.PDF");
+		martin.deposerDiplome(doctorat);
+		martin.deposerDiplome(doctorat);
+		verifier("PDF accepte, depose une seule fois", martin.getDiplomes().size() == 1);
+		martin.deposerDiplome(new Document("D0", "Mauvais format", "diplome.docx"));
+		verifier("Autre format refuse", martin.getDiplomes().size() == 1);
+		martin.deposerDiplome(null);
+		verifier("Depot vide ignore", martin.getDiplomes().size() == 1);
+		martin.deposerDiplome(new Document("D2", "Scan", "scan.jpeg"));
+		verifier("Image acceptee", martin.getDiplomes().size() == 2);
+		verifier("Statut visible : en attente", martin.getStatutVerification() == StatutVerification.EN_ATTENTE);
 		}
 
 } /*----- Fin de la classe AppTestModeration -----*/

@@ -157,9 +157,38 @@ public class Medecin extends Utilisateur
 		}
 
 	/*----- US.M.4 -----*/
+	// US.M.4 : le médecin dépose un diplôme (PDF ou image).
+	// DÉCISION SANS ACCORD : AVANT : CORPS VIDE ("A définir plus tard"). LA SIGNATURE NE CHANGE PAS.
+	// DÉCISION SANS ACCORD : UN FICHIER AU MAUVAIS FORMAT, OU DÉJÀ DÉPOSÉ, EST IGNORÉ EN SILENCE (AUCUN MESSAGE).
+	// DÉCISION SANS ACCORD : SI LE MÉDECIN ÉTAIT REFUSÉ, UN NOUVEAU DÉPÔT LE REMET « EN ATTENTE »
+	// (SANS ÇA, UN MÉDECIN REFUSÉ NE POURRAIT JAMAIS ÊTRE REVÉRIFIÉ). AVANT : RIEN N'ÉTAIT PRÉVU.
 	public void deposerDiplome (Document diplome)
 		{
-		// A définir plus tard (US.M.4, Assia).
+		if (diplome == null || this.diplomes.contains(diplome))
+			return;
+
+		if (!Medecin.formatDiplomeAccepte(diplome.getLien()))
+			return;
+
+		this.diplomes.add(diplome);
+
+		if (this.statutVerification == StatutVerification.REFUSE)
+			{
+			this.statutVerification = StatutVerification.EN_ATTENTE;
+			this.motifRefus = null;
+			}
+		}
+
+	// Le fichier est-il un PDF ou une image ? (critère de la carte M.4)
+	// static : s'appelle sans créer de médecin. toLowerCase : ".PDF" et ".pdf" sont acceptés pareil.
+	// DÉCISION SANS ACCORD : MÉTHODE AJOUTÉE DANS Medecin POUR NE PAS CRÉER DE NOUVELLE CLASSE. AVANT : ELLE N'EXISTAIT PAS.
+	private static boolean formatDiplomeAccepte (String lien)
+		{
+		if (lien == null)
+			return false;
+
+		String n = lien.toLowerCase();
+		return n.endsWith(".pdf") || n.endsWith(".png") || n.endsWith(".jpg") || n.endsWith(".jpeg");
 		}
 
 	/*----- US.M.9 -----*/
