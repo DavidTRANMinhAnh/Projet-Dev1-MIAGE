@@ -3,7 +3,6 @@ package com.doctopaslibre.mondocteur.service;
 import java.time.format.TextStyle;
 import java.util.List;
 import java.util.Locale;
-import java.util.UUID;
 
 import org.springframework.stereotype.Service;
 
@@ -57,8 +56,8 @@ public class DisponibiliteService {
         Utilisateur patient = verifier(dto);
 
         Disponibilitepatient dispo = new Disponibilitepatient();
-        // "code" est un texte sans auto-incrément : on génère un identifiant unique
-        dispo.setCode(UUID.randomUUID().toString());
+        // "code" est un entier sans auto-incrément en base : on prend le plus grand code + 1
+        dispo.setId(codeSuivant());
         remplir(dispo, dto);
         dispo.setCode1(patient);
         disponibiliteRepository.save(dispo);
@@ -70,7 +69,7 @@ public class DisponibiliteService {
      * @param code identifiant de la disponibilité
      * @throws IllegalArgumentException si aucune disponibilité n'a ce code
      */
-    public DisponibiliteDto trouver(String code) {
+    public DisponibiliteDto trouver(Integer code) {
         return disponibiliteRepository.findById(code)
                 .map(this::versDto)
                 .orElseThrow(() -> new IllegalArgumentException("Disponibilité introuvable."));
@@ -92,7 +91,7 @@ public class DisponibiliteService {
         Disponibilitepatient dispo = disponibiliteRepository.findById(dto.getCode())
                 .orElseThrow(() -> new IllegalArgumentException("Disponibilité introuvable."));
         // Un patient ne peut modifier que ses propres disponibilités
-        if (dispo.getCode1() == null || !patient.getCode().equals(dispo.getCode1().getCode())) {
+        if (dispo.getCode1() == null || !patient.getId().equals(dispo.getCode1().getId())) {
             throw new IllegalArgumentException("Cette disponibilité ne vous appartient pas.");
         }
 
@@ -138,8 +137,16 @@ public class DisponibiliteService {
      *
      * @param code identifiant de la disponibilité
      */
-    public void supprimer(String code) {
+    public void supprimer(Integer code) {
         disponibiliteRepository.deleteById(code);
+    }
+
+    // Code de la prochaine disponibilité : plus grand code existant + 1 (1 si la table est vide).
+    // À remplacer par une colonne auto-incrémentée (identity) si l'équipe en ajoute une en base.
+    private Integer codeSuivant() {
+        return disponibiliteRepository.findTopByOrderByIdDesc()
+                .map(d -> d.getId() + 1)
+                .orElse(1);
     }
 
     /**
@@ -178,14 +185,15 @@ public class DisponibiliteService {
     // Convertit l'entité en DTO pour l'affichage
     private DisponibiliteDto versDto(Disponibilitepatient dispo) {
         DisponibiliteDto dto = new DisponibiliteDto();
-        dto.setCode(dispo.getCode());
+        dto.setCode(dispo.getId());
         dto.setDateD(dispo.getDated());
         dto.setJourSemaine(dispo.getJoursemaine());
         dto.setHeureDebut(dispo.getHeuredebut());
         dto.setHeureFin(dispo.getHeurefin());
         if (dispo.getCode1() != null) {
-            dto.setCodePatient(dispo.getCode1().getCode());
+            dto.setCodePatient(dispo.getCode1().getId());
         }
         return dto;
+
     }
 }

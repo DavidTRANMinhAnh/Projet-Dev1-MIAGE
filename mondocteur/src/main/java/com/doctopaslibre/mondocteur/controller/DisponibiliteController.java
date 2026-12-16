@@ -58,7 +58,7 @@ public class DisponibiliteController {
      * Affiche la même page, avec le formulaire prérempli par la disponibilité à modifier.
      */
     @GetMapping("/modifier/{code}")
-    public String modifier(@PathVariable("code") String code, Model model) {
+    public String modifier(@PathVariable("code") Integer code, Model model) {
         model.addAttribute("disponibilites", disponibiliteService.lister());
         try {
             model.addAttribute("disponibiliteDto", disponibiliteService.trouver(code));
@@ -95,8 +95,8 @@ public class DisponibiliteController {
 
         // 2) Pas de code : nouvelle disponibilité. Un code : modification de l'existante.
         try {
-            String code = disponibiliteDto.getCode();
-            if (code == null || code.isBlank()) {
+            Integer code = disponibiliteDto.getCode();
+            if (code == null) {
                 disponibiliteService.definirDisponibilites(disponibiliteDto);
             } else {
                 disponibiliteService.modifier(disponibiliteDto);
@@ -117,7 +117,7 @@ public class DisponibiliteController {
      * Supprime la disponibilité qui a ce code.
      */
     @PostMapping("/supprimer/{code}")
-    public String supprimer(@PathVariable("code") String code) {
+    public String supprimer(@PathVariable("code") Integer code) {
         disponibiliteService.supprimer(code);
         return "redirect:/patient/disponibilites";
     }

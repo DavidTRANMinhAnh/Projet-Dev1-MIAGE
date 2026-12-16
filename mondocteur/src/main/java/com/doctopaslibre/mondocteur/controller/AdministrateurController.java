@@ -43,7 +43,7 @@ public class AdministrateurController {
 
     /** POST /admin/utilisateurs/{code}/role : change le rôle d'un compte. */
     @PostMapping("/utilisateurs/{code}/role")
-    public String changerRole(@PathVariable String code, @RequestParam String role,
+    public String changerRole(@PathVariable Integer code, @RequestParam String role,
                               Principal principal, RedirectAttributes redirection) {
         try {
             administrateurService.changerRole(code, role, principal.getName());
@@ -56,7 +56,7 @@ public class AdministrateurController {
 
     /** POST /admin/utilisateurs/{code}/supprimer : supprime un compte. */
     @PostMapping("/utilisateurs/{code}/supprimer")
-    public String supprimer(@PathVariable String code, Principal principal, RedirectAttributes redirection) {
+    public String supprimer(@PathVariable Integer code, Principal principal, RedirectAttributes redirection) {
         try {
             administrateurService.supprimer(code, principal.getName());
             redirection.addFlashAttribute("succes", "Compte supprimé.");

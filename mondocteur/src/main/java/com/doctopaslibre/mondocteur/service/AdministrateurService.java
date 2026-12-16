@@ -2,7 +2,6 @@ package com.doctopaslibre.mondocteur.service;
 
 import java.util.List;
 import java.util.Locale;
-import java.util.UUID;
 
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.data.domain.Sort;
@@ -61,8 +60,8 @@ public class AdministrateurService {
         }
 
         Utilisateur admin = new Utilisateur();
-        // "code" est un texte sans auto-incrément : préfixe lisible + identifiant unique
-        admin.setCode("ADM-" + UUID.randomUUID());
+        // "code" est un entier sans auto-incrément en base : plus grand code + 1
+        admin.setId(codeSuivant());
         admin.setAdressemail(adresse);
         admin.setMdp(passwordEncoder.encode(motDePasse));
         admin.setRole(Role.ADMINISTRATEUR.name());
@@ -75,7 +74,7 @@ public class AdministrateurService {
      * @param emailAdmin e-mail de l'administrateur connecté : il ne peut pas changer son propre rôle
      *                   (sinon il pourrait perdre l'accès à l'administration)
      */
-    public void changerRole(String code, String nouveauRole, String emailAdmin) {
+    public void changerRole(Integer code, String nouveauRole, String emailAdmin) {
         Role role;
         try {
             role = Role.valueOf(nouveauRole);
@@ -96,7 +95,7 @@ public class AdministrateurService {
      * @param emailAdmin e-mail de l'administrateur connecté : il ne peut pas se supprimer lui-même
      * @throws IllegalArgumentException si le compte est encore lié à des données (rendez-vous, disponibilités...)
      */
-    public void supprimer(String code, String emailAdmin) {
+    public void supprimer(Integer code, String emailAdmin) {
         Utilisateur utilisateur = trouver(code);
         if (estLeMeme(utilisateur, emailAdmin)) {
             throw new IllegalArgumentException("Vous ne pouvez pas supprimer votre propre compte.");
@@ -110,9 +109,17 @@ public class AdministrateurService {
         }
     }
 
-    private Utilisateur trouver(String code) {
+    private Utilisateur trouver(Integer code) {
         return utilisateurRepository.findById(code)
                 .orElseThrow(() -> new IllegalArgumentException("Compte introuvable."));
+    }
+
+    // Code du prochain compte : plus grand code existant + 1 (1 si la table est vide).
+    // À remplacer par une colonne auto-incrémentée (identity) si l'équipe en ajoute une en base.
+    private Integer codeSuivant() {
+        return utilisateurRepository.findTopByOrderByIdDesc()
+                .map(u -> u.getId() + 1)
+                .orElse(1);
     }
 
     private boolean estLeMeme(Utilisateur utilisateur, String email) {

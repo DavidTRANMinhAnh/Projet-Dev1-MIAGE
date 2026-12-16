@@ -3,7 +3,8 @@
     Page d'accueil de l'application (HomeController, GET /).
     Styles : static/css/accueil.css
 
-    Liens encore sans page derrière (à créer) : /connexion, /inscription,
+    emailConnecte / estAdmin : fournis à toutes les pages par UtilisateurConnecteAdvice.
+    Liens encore sans page derrière (à créer) : /inscription,
     la recherche, les spécialités et les pages du pied de page (href="#").
 -->
 <html lang="fr" xmlns:th="http://www.thymeleaf.org">
@@ -30,10 +31,17 @@
             <a href="#offres">Patient+</a>
             <a href="#offres">Espace professionnel</a>
         </nav>
-        <div class="compte">
+        <!-- Visiteur : se connecter / s'inscrire -->
+        <div class="compte" th:if="${emailConnecte == null}">
             <a class="btn btn-contour" th:href="@{/connexion}">Se connecter</a>
             <a class="btn btn-plein" th:href="@{/inscription}">S'inscrire</a>
         </div>
+        <!-- Connecté : e-mail, accès admin si besoin, déconnexion (POST, voir SecurityConfig) -->
+        <form class="compte" th:unless="${emailConnecte == null}" th:action="@{/deconnexion}" method="post">
+            <span class="connecte" th:text="${emailConnecte}">patient@exemple.fr</span>
+            <a class="btn btn-contour" th:if="${estAdmin}" th:href="@{/admin/utilisateurs}">Administration</a>
+            <button class="btn btn-plein" type="submit">Se déconnecter</button>
+        </form>
     </div>
 </header>
 

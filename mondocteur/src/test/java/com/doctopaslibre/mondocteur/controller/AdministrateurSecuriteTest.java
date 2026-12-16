@@ -4,18 +4,23 @@ import static org.springframework.security.test.web.servlet.request.SecurityMock
 import static org.springframework.security.test.web.servlet.response.SecurityMockMvcResultMatchers.authenticated;
 import static org.springframework.security.test.web.servlet.response.SecurityMockMvcResultMatchers.unauthenticated;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.hamcrest.Matchers.containsString;
+import static org.hamcrest.Matchers.not;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.redirectedUrl;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
-import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.test.context.support.WithMockUser;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.transaction.annotation.Transactional;
 
+import com.doctopaslibre.mondocteur.entity.Utilisateur;
+import com.doctopaslibre.mondocteur.repository.UtilisateurRepository;
 import com.doctopaslibre.mondocteur.service.AdministrateurService;
 
 /**
@@ -31,6 +36,12 @@ class AdministrateurSecuriteTest {
 
     @Autowired
     private AdministrateurService administrateurService;
+
+    @Autowired
+    private UtilisateurRepository utilisateurRepository;
+
+    @Autowired
+    private PasswordEncoder passwordEncoder;
 
     @Test
     void unVisiteurEstRenvoyeVersLaConnexion() throws Exception {
@@ -52,13 +63,36 @@ class AdministrateurSecuriteTest {
     }
 
     @Test
+    void unVisiteurVoitLaPageDeConnexion() throws Exception {
+        mvc.perform(get("/connexion")).andExpect(status().isOk());
+    }
+
+    @Test
+    @WithMockUser(username = "patient@test.fr", roles = "PATIENT")
+    void unPatientDejaConnecteNeRevoitPasLaConnexion() throws Exception {
+        mvc.perform(get("/connexion")).andExpect(redirectedUrl("/"));
+    }
+
+    @Test
+    @WithMockUser(username = "admin@test.fr", roles = "ADMINISTRATEUR")
+    void unAdminDejaConnecteEstRenvoyeVersLAdministration() throws Exception {
+        mvc.perform(get("/connexion")).andExpect(redirectedUrl("/admin/utilisateurs"));
+    }
+
+    @Test
+    @WithMockUser(username = "patient@test.fr", roles = "PATIENT")
+    void lAccueilAfficheLaDeconnexionQuandOnEstConnecte() throws Exception {
+        mvc.perform(get("/"))
+           .andExpect(status().isOk())
+           .andExpect(content().string(containsString("Se déconnecter")))
+           .andExpect(content().string(not(containsString("Se connecter"))));
+    }
+
+    @Test
     void lAccueilResteOuvert() throws Exception {
         mvc.perform(get("/")).andExpect(status().isOk());
     }
 
-    // Bloqué par le schéma : Utilisateur.coderdv et coderdv1 sont @NotNull (un compte doit pointer
-    // vers un rendez-vous), donc aucun compte ne peut être enregistré. À réactiver quand ce sera corrigé.
-    @Disabled("Utilisateur.coderdv / coderdv1 obligatoires : impossible d'enregistrer un compte")
     @Test
     @Transactional
     void connexionAvecUnAdministrateurEnregistreEnBase() throws Exception {
@@ -66,10 +100,27 @@ class AdministrateurSecuriteTest {
 
         mvc.perform(formLogin("/connexion").userParameter("email").passwordParam("motDePasse")
                         .user("chef@test.fr").password("Admin#Docto2026"))
-           .andExpect(authenticated().withRoles("ADMINISTRATEUR"));
+           .andExpect(authenticated().withRoles("ADMINISTRATEUR"))
+           .andExpect(redirectedUrl("/admin/utilisateurs")); // un admin arrive sur l'administration
 
         mvc.perform(formLogin("/connexion").userParameter("email").passwordParam("motDePasse")
                         .user("chef@test.fr").password("mauvais"))
            .andExpect(unauthenticated());
+    }
+
+    @Test
+    @Transactional
+    void unPatientConnecteRevientALAccueil() throws Exception {
+        Utilisateur patient = new Utilisateur();
+        patient.setId(500);
+        patient.setAdressemail("patient@test.fr");
+        patient.setMdp(passwordEncoder.encode("Patient#Docto2026"));
+        patient.setRole("PATIENT");
+        utilisateurRepository.save(patient);
+
+        mvc.perform(formLogin("/connexion").userParameter("email").passwordParam("motDePasse")
+                        .user("patient@test.fr").password("Patient#Docto2026"))
+           .andExpect(authenticated().withRoles("PATIENT"))
+           .andExpect(redirectedUrl("/"));
     }
 }

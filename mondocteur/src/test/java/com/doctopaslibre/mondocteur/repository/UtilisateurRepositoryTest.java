@@ -21,12 +21,12 @@ class UtilisateurRepositoryTest     {
     void devraitEnregistrerEtRelireUnUtilisateur() {
         // 1. Préparation (adapte les setters selon les champs exacts de ton entité Utilisateur)
         Utilisateur utilisateur = new Utilisateur();
-        utilisateur.setCode("test");
+        utilisateur.setId(1);
         utilisateur.setCoordonneesBanque("Cardiologie");
 
         // 2. Action
         Utilisateur sauvegardee = UtilisateurRepository.save(utilisateur);
-        Optional<Utilisateur> retrouvee = UtilisateurRepository.findById("test  ");
+        Optional<Utilisateur> retrouvee = UtilisateurRepository.findById(1);
 
         // 3. Vérification
         assertNotNull(sauvegardee);

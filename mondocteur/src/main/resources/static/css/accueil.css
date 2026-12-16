@@ -84,9 +84,16 @@ a { color: inherit; text-decoration: none; }
 .menu a:hover { color: var(--vert); }
 .compte {
     display: flex;
+    align-items: center;
+    margin: 0;
     gap: 12px;
     padding-left: 20px;
     border-left: 1px solid var(--bordure);
+}
+
+.compte .connecte {
+    font-size: 14px;
+    color: var(--texte-doux);
 }
 
 /* ---------- Héros ---------- */

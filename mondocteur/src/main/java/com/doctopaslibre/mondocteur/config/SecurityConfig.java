@@ -9,6 +9,8 @@ import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
+import org.springframework.security.web.authentication.AuthenticationSuccessHandler;
+import org.springframework.security.web.authentication.SavedRequestAwareAuthenticationSuccessHandler;
 
 import com.doctopaslibre.mondocteur.model.Role;
 import com.doctopaslibre.mondocteur.repository.UtilisateurRepository;
@@ -34,7 +36,7 @@ public class SecurityConfig {
                     .loginProcessingUrl("/connexion")   // Spring Security traite le POST du formulaire
                     .usernameParameter("email")
                     .passwordParameter("motDePasse")
-                    .defaultSuccessUrl("/", false)      // retour à la page demandée, sinon à l'accueil
+                    .successHandler(apresConnexion())   // admin : /admin, sinon page demandée ou accueil
                     .failureUrl("/connexion?erreur")
                     .permitAll())
             .logout(logout -> logout
@@ -42,6 +44,26 @@ public class SecurityConfig {
                     .logoutSuccessUrl("/?deconnecte"))
             .csrf(csrf -> csrf.disable());
         return http.build();
+    }
+
+    /**
+     * Redirection après une connexion réussie :
+     *  - un administrateur arrive toujours sur /admin/utilisateurs ;
+     *  - les autres reviennent sur la page qu'ils voulaient ouvrir, sinon sur l'accueil.
+     */
+    private AuthenticationSuccessHandler apresConnexion() {
+        SavedRequestAwareAuthenticationSuccessHandler parDefaut = new SavedRequestAwareAuthenticationSuccessHandler();
+        parDefaut.setDefaultTargetUrl("/");
+
+        return (requete, reponse, authentification) -> {
+            boolean estAdmin = authentification.getAuthorities().stream()
+                    .anyMatch(a -> ("ROLE_" + Role.ADMINISTRATEUR.name()).equals(a.getAuthority()));
+            if (estAdmin) {
+                reponse.sendRedirect(requete.getContextPath() + "/admin/utilisateurs");
+            } else {
+                parDefaut.onAuthenticationSuccess(requete, reponse, authentification);
+            }
+        };
     }
 
     /**

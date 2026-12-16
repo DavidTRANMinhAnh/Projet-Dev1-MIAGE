@@ -45,9 +45,9 @@ class AdministrateurServiceTest {
         service = new AdministrateurService(utilisateurRepository, encoder);
     }
 
-    private Utilisateur compte(String code, String email, String role) {
+    private Utilisateur compte(Integer code, String email, String role) {
         Utilisateur u = new Utilisateur();
-        u.setCode(code);
+        u.setId(code);
         u.setAdressemail(email);
         u.setRole(role);
         return u;
@@ -66,7 +66,7 @@ class AdministrateurServiceTest {
         Utilisateur cree = capture.getValue();
         assertEquals(ADMIN, cree.getAdressemail()); // e-mail normalisé
         assertEquals("ADMINISTRATEUR", cree.getRole());
-        assertTrue(cree.getCode().startsWith("ADM-"));
+        assertEquals(1, cree.getId()); // table vide : premier code
         assertNotEquals(MDP_ROBUSTE, cree.getMdp()); // jamais en clair
         assertEquals(60, cree.getMdp().length());    // tient dans la colonne mdp (60)
         assertTrue(encoder.matches(MDP_ROBUSTE, cree.getMdp()));
@@ -95,10 +95,10 @@ class AdministrateurServiceTest {
 
     @Test
     void changerLeRoleDUnAutreCompte() {
-        Utilisateur patient = compte("PAT-1", "patient@exemple.fr", "PATIENT");
-        when(utilisateurRepository.findById("PAT-1")).thenReturn(Optional.of(patient));
+        Utilisateur patient = compte(7, "patient@exemple.fr", "PATIENT");
+        when(utilisateurRepository.findById(7)).thenReturn(Optional.of(patient));
 
-        service.changerRole("PAT-1", "MODERATEUR", ADMIN);
+        service.changerRole(7, "MODERATEUR", ADMIN);
 
         assertEquals("MODERATEUR", patient.getRole());
         verify(utilisateurRepository).save(patient);
@@ -106,14 +106,14 @@ class AdministrateurServiceTest {
 
     @Test
     void refuserUnRoleInconnu() {
-        assertThrows(IllegalArgumentException.class, () -> service.changerRole("PAT-1", "PIRATE", ADMIN));
+        assertThrows(IllegalArgumentException.class, () -> service.changerRole(7, "PIRATE", ADMIN));
         verify(utilisateurRepository, never()).save(any());
     }
 
     @Test
     void refuserDeChangerSonPropreRole() {
-        when(utilisateurRepository.findById("ADM-1")).thenReturn(Optional.of(compte("ADM-1", ADMIN, "ADMINISTRATEUR")));
-        assertThrows(IllegalArgumentException.class, () -> service.changerRole("ADM-1", "PATIENT", ADMIN));
+        when(utilisateurRepository.findById(1)).thenReturn(Optional.of(compte(1, ADMIN, "ADMINISTRATEUR")));
+        assertThrows(IllegalArgumentException.class, () -> service.changerRole(1, "PATIENT", ADMIN));
         verify(utilisateurRepository, never()).save(any());
     }
 
@@ -121,27 +121,27 @@ class AdministrateurServiceTest {
 
     @Test
     void supprimerUnAutreCompte() {
-        Utilisateur patient = compte("PAT-1", "patient@exemple.fr", "PATIENT");
-        when(utilisateurRepository.findById("PAT-1")).thenReturn(Optional.of(patient));
+        Utilisateur patient = compte(7, "patient@exemple.fr", "PATIENT");
+        when(utilisateurRepository.findById(7)).thenReturn(Optional.of(patient));
 
-        service.supprimer("PAT-1", ADMIN);
+        service.supprimer(7, ADMIN);
 
         verify(utilisateurRepository).delete(patient);
     }
 
     @Test
     void refuserDeSeSupprimerSoiMeme() {
-        Utilisateur admin = compte("ADM-1", ADMIN, "ADMINISTRATEUR");
-        when(utilisateurRepository.findById("ADM-1")).thenReturn(Optional.of(admin));
-        assertThrows(IllegalArgumentException.class, () -> service.supprimer("ADM-1", ADMIN));
+        Utilisateur admin = compte(1, ADMIN, "ADMINISTRATEUR");
+        when(utilisateurRepository.findById(1)).thenReturn(Optional.of(admin));
+        assertThrows(IllegalArgumentException.class, () -> service.supprimer(1, ADMIN));
         verify(utilisateurRepository, never()).delete(any());
     }
 
     @Test
     void refuserDeSupprimerUnCompteEncoreLie() {
-        when(utilisateurRepository.findById("PAT-1")).thenReturn(Optional.of(compte("PAT-1", "p@exemple.fr", "PATIENT")));
+        when(utilisateurRepository.findById(7)).thenReturn(Optional.of(compte(7, "p@exemple.fr", "PATIENT")));
         doThrow(new DataIntegrityViolationException("fk")).when(utilisateurRepository).flush();
 
-        assertThrows(IllegalArgumentException.class, () -> service.supprimer("PAT-1", ADMIN));
+        assertThrows(IllegalArgumentException.class, () -> service.supprimer(7, ADMIN));
     }
 }

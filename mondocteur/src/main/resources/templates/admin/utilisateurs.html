@@ -62,13 +62,13 @@
             <tbody>
             <tr th:each="u : ${utilisateurs}" th:with="estMoi=${u.adressemail != null and #strings.equalsIgnoreCase(u.adressemail, emailConnecte)}">
                 <td th:text="${u.adressemail} ?: '-'">patient@exemple.fr</td>
-                <td class="code" th:text="${u.code}">PAT-1</td>
+                <td class="code" th:text="${u.id}">1</td>
                 <td th:text="${u.abonement} ?: '-'">SANTE_PLUS</td>
                 <td>
                     <!-- L'administrateur connecté ne peut pas changer son propre rôle -->
                     <span th:if="${estMoi}" th:text="${u.role}">ADMINISTRATEUR</span>
                     <form class="role-form" th:unless="${estMoi}" method="post"
-                          th:action="@{/admin/utilisateurs/{code}/role(code=${u.code})}">
+                          th:action="@{/admin/utilisateurs/{code}/role(code=${u.id})}">
                         <select name="role">
                             <option th:each="r : ${roles}" th:value="${r.name()}" th:text="${r.name()}"
                                     th:selected="${r.name() == u.role}">PATIENT</option>
@@ -79,7 +79,7 @@
                 <td>
                     <span class="moi" th:if="${estMoi}">vous</span>
                     <form th:unless="${estMoi}" method="post"
-                          th:action="@{/admin/utilisateurs/{code}/supprimer(code=${u.code})}"
+                          th:action="@{/admin/utilisateurs/{code}/supprimer(code=${u.id})}"
                           onsubmit="return confirm('Supprimer définitivement ce compte ?');">
                         <button type="submit" class="bouton bouton-supprimer">Supprimer</button>
                     </form>
