@@ -13,29 +13,29 @@ import jakarta.validation.constraints.NotNull;
  * Un DTO sert uniquement à transporter les données entre le formulaire HTML
  * (page Thymeleaf) et le contrôleur. Il ne contient aucune logique métier.
  *
- * Les noms des champs reprennent les colonnes de la table "disponibilitepatient"
- * de la base Supabase (code, dated, joursemaine, heuredebut, heurefin, codepatient).
+ * Il correspond à l'entité Disponibilitepatient (table "disponibilitepatient") :
+ * code, dated, joursemaine, heuredebut, heurefin, code_1 (le patient).
  */
 public class DisponibiliteDto {
 
     /**
      * Identifiant du créneau (colonne "code").
-     * Il est attribué par la base : il reste vide tant que le créneau n'est pas enregistré.
+     * Il est généré par le service (UUID) au moment de l'enregistrement.
      */
-    private Integer code;
+    private String code;
 
     /**
      * Date précise du créneau (facultative).
      * Le format ISO "yyyy-MM-dd" est celui envoyé par un champ <input type="date">.
      */
     @DateTimeFormat(iso = DateTimeFormat.ISO.DATE)
-    private LocalDate dated;
+    private LocalDate dateD;
 
     /**
      * Jour de la semaine du créneau (ex. "Lundi"), pour un créneau qui se répète
      * chaque semaine. Facultatif.
      */
-    private String joursemaine;
+    private String jourSemaine;
 
     /**
      * Heure de début du créneau (obligatoire).
@@ -43,7 +43,7 @@ public class DisponibiliteDto {
      */
     @NotNull(message = "L'heure de début est obligatoire")
     @DateTimeFormat(pattern = "HH:mm")
-    private LocalTime heuredebut;
+    private LocalTime heureDebut;
 
     /**
      * Heure de fin du créneau (obligatoire).
@@ -51,14 +51,14 @@ public class DisponibiliteDto {
      */
     @NotNull(message = "L'heure de fin est obligatoire")
     @DateTimeFormat(pattern = "HH:mm")
-    private LocalTime heurefin;
+    private LocalTime heureFin;
 
     /**
-     * Code du patient Santé+ à qui appartient ce créneau (colonne "codepatient").
-     * Facultatif pour l'instant : il sera rempli avec le patient connecté
-     * quand l'authentification sera en place.
+     * Code du patient Santé+ à qui appartient ce créneau (colonne "code_1").
+     * En attendant l'authentification, il est saisi dans le formulaire.
      */
-    private Integer codepatient;
+    @NotNull(message = "Le code patient est obligatoire")
+    private String codePatient;
 
     /**
      * Constructeur vide : obligatoire pour que Spring puisse créer l'objet
@@ -69,51 +69,51 @@ public class DisponibiliteDto {
 
     // ----- Getters et setters (utilisés par Spring et Thymeleaf) -----
 
-    public Integer getCode() {
+    public String getCode() {
         return code;
     }
 
-    public void setCode(Integer code) {
+    public void setCode(String code) {
         this.code = code;
     }
 
-    public LocalDate getDated() {
-        return dated;
+    public LocalDate getDateD() {
+        return dateD;
     }
 
-    public void setDated(LocalDate dated) {
-        this.dated = dated;
+    public void setDateD(LocalDate dateD) {
+        this.dateD = dateD;
     }
 
-    public String getJoursemaine() {
-        return joursemaine;
+    public String getJourSemaine() {
+        return jourSemaine;
     }
 
-    public void setJoursemaine(String joursemaine) {
-        this.joursemaine = joursemaine;
+    public void setJourSemaine(String jourSemaine) {
+        this.jourSemaine = jourSemaine;
     }
 
-    public LocalTime getHeuredebut() {
-        return heuredebut;
+    public LocalTime getHeureDebut() {
+        return heureDebut;
     }
 
-    public void setHeuredebut(LocalTime heuredebut) {
-        this.heuredebut = heuredebut;
+    public void setHeureDebut(LocalTime heureDebut) {
+        this.heureDebut = heureDebut;
     }
 
-    public LocalTime getHeurefin() {
-        return heurefin;
+    public LocalTime getHeureFin() {
+        return heureFin;
     }
 
-    public void setHeurefin(LocalTime heurefin) {
-        this.heurefin = heurefin;
+    public void setHeureFin(LocalTime heureFin) {
+        this.heureFin = heureFin;
     }
 
-    public Integer getCodepatient() {
-        return codepatient;
+    public String getCodePatient() {
+        return codePatient;
     }
 
-    public void setCodepatient(Integer codepatient) {
-        this.codepatient = codepatient;
+    public void setCodePatient(String codePatient) {
+        this.codePatient = codePatient;
     }
 }

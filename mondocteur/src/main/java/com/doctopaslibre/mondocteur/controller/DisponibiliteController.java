@@ -77,7 +77,7 @@ public class DisponibiliteController {
 
         // 2) On demande au service d'ajouter la disponibilité
         try {
-            disponibiliteService.ajouter(disponibiliteDto);
+            disponibiliteService.definirDisponibilites(disponibiliteDto);
         } catch (IllegalArgumentException e) {
             // Le service refuse (ex. : heure de fin avant l'heure de début)
             model.addAttribute("disponibilites", disponibiliteService.lister());
@@ -90,12 +90,12 @@ public class DisponibiliteController {
     }
 
     /**
-     * POST /patient/disponibilites/supprimer/{index}
-     * Supprime la disponibilité à la position "index" dans la liste.
+     * POST /patient/disponibilites/supprimer/{code}
+     * Supprime la disponibilité qui a ce code.
      */
-    @PostMapping("/supprimer/{index}")
-    public String supprimer(@PathVariable("index") int index) {
-        disponibiliteService.supprimer(index);
+    @PostMapping("/supprimer/{code}")
+    public String supprimer(@PathVariable("code") String code) {
+        disponibiliteService.supprimer(code);
         return "redirect:/patient/disponibilites";
     }
 }
