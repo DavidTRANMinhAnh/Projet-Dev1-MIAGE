@@ -50,8 +50,6 @@ Vague : 1 = socle à faire en premier, 2 = ensuite, 3 = en dernier. David réali
 | US.SP.DERM.1 | Orientation esthétique / pathologique | Assia | 2 | 2 | 3 |
 | US.P.S.11 | Espace documents | Assia | 3 | 2 | 4 |
 | US.M.8 | Ordonnance numérique | Yanhua | 2 | 3 | 5 |
-| US.P.S.8 | Prise de RDV avec motif | Yanhua | 2 | 3 | 5 |
-| US.P.S+.10 | Parcours ordonné | Yanhua | 3 | 2 | 6 |
 | US.P.S+.12 | Valider ou remplacer un praticien | Yanhua | 3 | 2 | 4 |
 | US.P.S+.8 | Spécialistes issus de l'ordonnance | Yanhua | 3 | 2 | 4 |
 | US.P.S.10 | Annuler un RDV | Yanhua | 3 | 2 | 4 |
@@ -63,7 +61,9 @@ Vague : 1 = socle à faire en premier, 2 = ensuite, 3 = en dernier. David réali
 | US.M.10 | Voir mes RDV et mes patients | Sylvain | 3 | 3 | 4 |
 | US.P.S+.6 | Définir mes disponibilités | David | 2 | 2 | 3 |
 | US.U.I.4 | Avertissement urgences | David | 2 | 2 | 1 |
+| US.P.S.8 | Prise de RDV avec motif | David | 2 | 3 | 5 |
 | US.M.9 | Alerte hors champ de compétence | David | 3 | 2 | 3 |
+| US.P.S+.10 | Parcours ordonné | David | 3 | 2 | 6 |
 
 US.LAB.1 (résultats d'analyses) est sortie du sprint : la première personne qui a fini la prend. Si David est en avance, il peut reprendre US.P.S.10 pour soulager Yanhua.
 

@@ -1,0 +1,182 @@
+/*
+   Style de la page "Mes disponibilités" (médecin).
+   Charte DoctoPasLibre : vert sarcelle (couleur principale) et corail (actions / alertes).
+*/
+
+/* Couleurs réutilisées dans tout le fichier */
+:root {
+    --sarcelle: #008080;
+    --sarcelle-fonce: #006666;
+    --sarcelle-clair: #e6f4f4;
+    --corail: #ff7f50;
+    --corail-fonce: #e0603a;
+    --texte: #2b2b2b;
+    --gris: #6b6b6b;
+}
+
+body {
+    margin: 0;
+    font-family: Arial, Helvetica, sans-serif;
+    color: var(--texte);
+    background-color: #f7fafa;
+}
+
+.conteneur {
+    max-width: 900px;
+    margin: 0 auto;
+    padding: 24px 16px;
+}
+
+h1 {
+    color: var(--sarcelle-fonce);
+    margin-bottom: 4px;
+}
+
+h2 {
+    color: var(--sarcelle);
+    font-size: 1.2em;
+    margin-top: 0;
+}
+
+.intro {
+    color: var(--gris);
+}
+
+/* Bloc blanc qui entoure le formulaire et le tableau */
+.carte {
+    background-color: #ffffff;
+    border: 1px solid #d9e6e6;
+    border-radius: 8px;
+    padding: 20px;
+    margin-bottom: 20px;
+}
+
+/* Les champs se mettent côte à côte et passent à la ligne si l'écran est petit */
+.ligne {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 16px;
+    margin-bottom: 16px;
+}
+
+.champ {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    min-width: 180px;
+}
+
+.champ label {
+    font-weight: bold;
+    margin-bottom: 4px;
+}
+
+.champ input,
+.champ select {
+    padding: 8px;
+    border: 1px solid #b8cccc;
+    border-radius: 4px;
+    font-size: 1em;
+}
+
+.champ input:focus,
+.champ select:focus {
+    outline: 2px solid var(--sarcelle);
+}
+
+/* Message d'erreur sous un champ */
+.erreur-champ {
+    color: var(--corail-fonce);
+    font-size: 0.9em;
+    margin-top: 4px;
+}
+
+/* Message d'erreur général en haut de page */
+.alerte {
+    background-color: #fff0eb;
+    border-left: 4px solid var(--corail);
+    color: var(--corail-fonce);
+    padding: 12px;
+    margin-bottom: 20px;
+    border-radius: 4px;
+}
+
+.bouton {
+    border: none;
+    border-radius: 4px;
+    padding: 8px 16px;
+    font-size: 1em;
+    cursor: pointer;
+    color: #ffffff;
+}
+
+.bouton-principal {
+    background-color: var(--sarcelle);
+}
+
+.bouton-principal:hover {
+    background-color: var(--sarcelle-fonce);
+}
+
+.bouton-supprimer {
+    background-color: var(--corail);
+    padding: 6px 12px;
+}
+
+.bouton-supprimer:hover {
+    background-color: var(--corail-fonce);
+}
+
+/* Tableau des créneaux */
+table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+th {
+    background-color: var(--sarcelle-clair);
+    color: var(--sarcelle-fonce);
+    text-align: left;
+}
+
+th,
+td {
+    padding: 10px;
+    border-bottom: 1px solid #e3eded;
+}
+
+/* Le formulaire de suppression ne doit pas ajouter d'espace */
+td form {
+    margin: 0;
+}
+
+/* Lien <a> affiché comme un bouton (Modifier, Annuler) */
+a.bouton {
+    display: inline-block;
+    text-decoration: none;
+}
+
+/* Boutons Modifier et Supprimer côte à côte */
+.actions {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+}
+
+.bouton-modifier {
+    background-color: var(--sarcelle);
+    padding: 6px 12px;
+}
+
+.bouton-modifier:hover {
+    background-color: var(--sarcelle-fonce);
+}
+
+.bouton-annuler {
+    background-color: var(--gris);
+}
+
+.vide {
+    color: var(--gris);
+    font-style: italic;
+}
