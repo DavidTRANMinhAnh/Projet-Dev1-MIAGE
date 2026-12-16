@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 56" fill="none" stroke-linecap="round" stroke-linejoin="round">
+    <!-- Icône DoctoPasLibre : calendrier + coeur validé + stéthoscope -->
+    <!-- Bandeau du calendrier -->
+    <path d="M6 12a4 4 0 0 1 4-4h30a4 4 0 0 1 4 4v6H6z" fill="#f26b5b"/>
+    <!-- Anneaux -->
+    <path d="M15 4v8M35 4v8" stroke="#0f6b5e" stroke-width="3.5"/>
+    <!-- Corps du calendrier -->
+    <path d="M44 30V12a4 4 0 0 0-4-4H10a4 4 0 0 0-4 4v32a4 4 0 0 0 4 4h12" stroke="#0f6b5e" stroke-width="3.5"/>
+    <!-- Coeur -->
+    <path d="M25 42s-9-5.5-9-12a5 5 0 0 1 9-3 5 5 0 0 1 9 3c0 6.5-9 12-9 12z" stroke="#f26b5b" stroke-width="3"/>
+    <!-- Coche -->
+    <path d="M21 32l3 3 5-5" stroke="#0f6b5e" stroke-width="3"/>
+    <!-- Tube du stéthoscope -->
+    <path d="M25 42v4a6 6 0 0 0 12 0v-6a6 6 0 0 1 12 0v2" stroke="#0f6b5e" stroke-width="3.5"/>
+    <!-- Embout -->
+    <circle cx="49" cy="47" r="5" stroke="#0f6b5e" stroke-width="3.5"/>
+</svg>

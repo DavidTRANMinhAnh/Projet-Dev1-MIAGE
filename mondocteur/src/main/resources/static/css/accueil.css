@@ -70,14 +70,8 @@ a { color: inherit; text-decoration: none; }
     color: var(--vert);
 }
 .logo-icone {
-    width: 34px;
-    height: 34px;
-    border-radius: 9px;
-    background: var(--vert);
-    color: #fff;
-    display: grid;
-    place-items: center;
-    font-size: 22px;
+    width: 46px;
+    height: 40px;
 }
 .logo .pas { color: var(--corail); }
 .menu {

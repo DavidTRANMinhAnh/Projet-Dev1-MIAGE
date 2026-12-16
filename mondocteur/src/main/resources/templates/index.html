@@ -13,6 +13,7 @@
     <title>DoctoPasLibre - Prenez rendez-vous avec un médecin</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap">
+    <link rel="icon" type="image/svg+xml" th:href="@{/img/logo.svg}">
     <link rel="stylesheet" th:href="@{/css/accueil.css}">
 </head>
 <body>
@@ -21,7 +22,7 @@
 <header class="entete">
     <div class="conteneur">
         <a class="logo" th:href="@{/}">
-            <span class="logo-icone">+</span>
+            <img class="logo-icone" th:src="@{/img/logo.svg}" alt="">
             <span>Docto<span class="pas">Pas</span>Libre</span>
         </a>
         <nav class="menu">
