@@ -17,9 +17,11 @@ public class PrescriptionService {
         this.prescritRepository = prescritRepository;
     }
 
-    public boolean peutPrescrire(String codeSpecialite, Medicament medicament) {
-        List<Medicament> autorises = prescritRepository.findMedicamentsByCodeSpecialite(codeSpecialite);
-        return autorises.contains(medicament);
+    public boolean peutPrescrire(Integer codeSpecialite, Medicament medicament) {
+        return prescritRepository.findAll().stream()
+                .filter(e -> codeSpecialite.equals(e.getCodespe().getId()))
+                .map(Prescrit::getCodemedica)
+                .distinct().toList().contains(medicament);
     }
 
     public void  autoriserMedicament(Medicament medicament, Specialite spe){
