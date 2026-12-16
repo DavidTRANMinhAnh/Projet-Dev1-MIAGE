@@ -4,12 +4,13 @@
 
     Données envoyées par le contrôleur (DisponibiliteController) :
       - disponibilites   : List<DisponibiliteDto>, les créneaux déjà enregistrés
-      - disponibiliteDto : objet vide lié au formulaire d'ajout (th:object)
+      - disponibiliteDto : objet lié au formulaire (th:object) ; vide pour un ajout,
+                           prérempli (avec son code) pour une modification
       - erreur           : String facultatif, message d'erreur général
 
     Champs d'un DisponibiliteDto :
-      dated (LocalDate), joursemaine (String), heuredebut (LocalTime),
-      heurefin (LocalTime), codepatient (Integer)
+      code (String), dateD (LocalDate), jourSemaine (String), heureDebut (LocalTime),
+      heureFin (LocalTime), codePatient (String)
 -->
 <html lang="fr" xmlns:th="http://www.thymeleaf.org">
 <head>
@@ -29,9 +30,10 @@
     <!-- Message d'erreur général : affiché seulement si le contrôleur a mis "erreur" dans le modèle -->
     <div class="alerte" th:if="${erreur}" th:text="${erreur}">Message d'erreur</div>
 
-    <!-- ===================== Formulaire d'ajout ===================== -->
-    <section class="carte">
-        <h2>Ajouter un créneau</h2>
+    <!-- ===================== Formulaire d'ajout / de modification ===================== -->
+    <!-- "enModification" est vrai quand le DTO a déjà un code (page ouverte par /modifier/{code}) -->
+    <section class="carte" th:with="enModification=${disponibiliteDto.code != null and !#strings.isEmpty(disponibiliteDto.code)}">
+        <h2 th:text="${enModification} ? 'Modifier le créneau' : 'Ajouter un créneau'">Ajouter un créneau</h2>
 
         <!--
             th:object relie le formulaire à l'objet "disponibiliteDto".
@@ -39,6 +41,9 @@
             th:field remplit automatiquement name, id et value.
         -->
         <form th:action="@{/patient/disponibilites}" th:object="${disponibiliteDto}" method="post">
+
+            <!-- Code de la disponibilité : vide pour un ajout, rempli pour une modification -->
+            <input type="hidden" th:field="*{code}">
 
             <div class="ligne">
                 <!-- Code du patient : temporaire, en attendant la connexion (il viendra alors de la session) -->
@@ -91,7 +96,10 @@
                 </div>
             </div>
 
-            <button type="submit" class="bouton bouton-principal">Ajouter</button>
+            <button type="submit" class="bouton bouton-principal"
+                    th:text="${enModification} ? 'Enregistrer' : 'Ajouter'">Ajouter</button>
+            <!-- Annuler la modification : retour au formulaire vide -->
+            <a class="bouton bouton-annuler" th:if="${enModification}" th:href="@{/patient/disponibilites}">Annuler</a>
         </form>
     </section>
 
@@ -126,7 +134,10 @@
                 <td th:text="${dispo.jourSemaine}">Lundi</td>
                 <td th:text="${dispo.heureDebut != null} ? ${#temporals.format(dispo.heureDebut, 'HH:mm')} : '-'">09:00</td>
                 <td th:text="${dispo.heureFin != null} ? ${#temporals.format(dispo.heureFin, 'HH:mm')} : '-'">12:00</td>
-                <td>
+                <td class="actions">
+                    <!-- Modifier : simple lien GET, il ne fait qu'ouvrir le formulaire prérempli -->
+                    <a class="bouton bouton-modifier"
+                       th:href="@{/patient/disponibilites/modifier/{code}(code=${dispo.code})}">Modifier</a>
                     <!-- Un petit formulaire POST par ligne : supprimer modifie les données, donc pas de simple lien GET -->
                     <form th:action="@{/patient/disponibilites/supprimer/{code}(code=${dispo.code})}" method="post">
                         <button type="submit" class="bouton bouton-supprimer">Supprimer</button>

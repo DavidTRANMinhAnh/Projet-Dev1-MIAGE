@@ -54,8 +54,26 @@ public class DisponibiliteController {
     }
 
     /**
+     * GET /patient/disponibilites/modifier/{code}
+     * Affiche la même page, avec le formulaire prérempli par la disponibilité à modifier.
+     */
+    @GetMapping("/modifier/{code}")
+    public String modifier(@PathVariable("code") String code, Model model) {
+        model.addAttribute("disponibilites", disponibiliteService.lister());
+        try {
+            model.addAttribute("disponibiliteDto", disponibiliteService.trouver(code));
+        } catch (IllegalArgumentException e) {
+            // Code inconnu (ex. disponibilité supprimée entre-temps) : formulaire vide + message
+            model.addAttribute("disponibiliteDto", new DisponibiliteDto());
+            model.addAttribute("erreur", e.getMessage());
+        }
+        return VUE;
+    }
+
+    /**
      * POST /patient/disponibilites
-     * Reçoit le formulaire rempli et ajoute la disponibilité.
+     * Reçoit le formulaire rempli : ajoute la disponibilité si elle n'a pas de code,
+     * sinon met à jour celle qui a ce code.
      *
      * @Valid déclenche les contrôles du DTO (@NotNull sur les heures).
      * BindingResult contient les erreurs éventuelles : il doit être placé
@@ -75,9 +93,14 @@ public class DisponibiliteController {
             return VUE;
         }
 
-        // 2) On demande au service d'ajouter la disponibilité
+        // 2) Pas de code : nouvelle disponibilité. Un code : modification de l'existante.
         try {
-            disponibiliteService.definirDisponibilites(disponibiliteDto);
+            String code = disponibiliteDto.getCode();
+            if (code == null || code.isBlank()) {
+                disponibiliteService.definirDisponibilites(disponibiliteDto);
+            } else {
+                disponibiliteService.modifier(disponibiliteDto);
+            }
         } catch (IllegalArgumentException e) {
             // Le service refuse (ex. : heure de fin avant l'heure de début)
             model.addAttribute("disponibilites", disponibiliteService.lister());

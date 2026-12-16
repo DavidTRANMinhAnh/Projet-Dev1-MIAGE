@@ -130,6 +130,81 @@ class DisponibiliteServiceTest {
         verify(disponibiliteRepository, never()).save(any());
     }
 
+    // ----- modifier / trouver -----
+
+    // Formulaire de modification de la disponibilité "D1" par le patient "P1"
+    private DisponibiliteDto modification(String debut, String fin) {
+        DisponibiliteDto dto = creer(debut, fin);
+        dto.setCode("D1");
+        dto.setJourSemaine("Mardi");
+        return dto;
+    }
+
+    @Test
+    void modifierUneDisponibiliteExistante() {
+        Utilisateur p1 = patient("P1", "SANTE_PLUS");
+        Disponibilitepatient existante = dispoLundiMatin();
+        existante.setCode1(p1);
+        when(utilisateurRepository.findById("P1")).thenReturn(Optional.of(p1));
+        when(disponibiliteRepository.findById("D1")).thenReturn(Optional.of(existante));
+
+        service.modifier(modification("14:00", "18:00"));
+
+        ArgumentCaptor<Disponibilitepatient> capture = ArgumentCaptor.forClass(Disponibilitepatient.class);
+        verify(disponibiliteRepository).save(capture.capture());
+        Disponibilitepatient enregistree = capture.getValue();
+        assertEquals("D1", enregistree.getCode()); // même code : UPDATE, pas de nouvelle ligne
+        assertEquals("Mardi", enregistree.getJoursemaine());
+        assertEquals(LocalTime.of(14, 0), enregistree.getHeuredebut());
+        assertEquals(LocalTime.of(18, 0), enregistree.getHeurefin());
+        assertSame(p1, enregistree.getCode1());
+    }
+
+    @Test
+    void refuserLaModificationDUneDisponibiliteInexistante() {
+        when(utilisateurRepository.findById("P1")).thenReturn(Optional.of(patient("P1", "SANTE_PLUS")));
+        when(disponibiliteRepository.findById("D1")).thenReturn(Optional.empty());
+
+        assertThrows(IllegalArgumentException.class, () -> service.modifier(modification("14:00", "18:00")));
+        verify(disponibiliteRepository, never()).save(any());
+    }
+
+    @Test
+    void refuserLaModificationDeLaDisponibiliteDUnAutrePatient() {
+        Disponibilitepatient deP2 = dispoLundiMatin();
+        deP2.setCode1(patient("P2", "SANTE_PLUS"));
+        when(utilisateurRepository.findById("P1")).thenReturn(Optional.of(patient("P1", "SANTE_PLUS")));
+        when(disponibiliteRepository.findById("D1")).thenReturn(Optional.of(deP2));
+
+        assertThrows(IllegalArgumentException.class, () -> service.modifier(modification("14:00", "18:00")));
+        verify(disponibiliteRepository, never()).save(any());
+    }
+
+    @Test
+    void refuserUneModificationAvecDesHeuresIncoherentes() {
+        assertThrows(IllegalArgumentException.class, () -> service.modifier(modification("18:00", "14:00")));
+        verify(disponibiliteRepository, never()).save(any());
+    }
+
+    @Test
+    void trouverRenvoieLeDtoPrerempli() {
+        Disponibilitepatient dispo = dispoLundiMatin();
+        dispo.setCode1(patient("P1", "SANTE_PLUS"));
+        when(disponibiliteRepository.findById("D1")).thenReturn(Optional.of(dispo));
+
+        DisponibiliteDto dto = service.trouver("D1");
+
+        assertEquals("D1", dto.getCode());
+        assertEquals("Lundi", dto.getJourSemaine());
+        assertEquals(LocalTime.of(9, 0), dto.getHeureDebut());
+    }
+
+    @Test
+    void trouverUnCodeInconnuLeveUneErreur() {
+        when(disponibiliteRepository.findById("X")).thenReturn(Optional.empty());
+        assertThrows(IllegalArgumentException.class, () -> service.trouver("X"));
+    }
+
     // ----- lister / supprimer -----
 
     @Test

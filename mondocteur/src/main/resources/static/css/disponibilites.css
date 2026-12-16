@@ -150,6 +150,32 @@ td form {
     margin: 0;
 }
 
+/* Lien <a> affiché comme un bouton (Modifier, Annuler) */
+a.bouton {
+    display: inline-block;
+    text-decoration: none;
+}
+
+/* Boutons Modifier et Supprimer côte à côte */
+.actions {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+}
+
+.bouton-modifier {
+    background-color: var(--sarcelle);
+    padding: 6px 12px;
+}
+
+.bouton-modifier:hover {
+    background-color: var(--sarcelle-fonce);
+}
+
+.bouton-annuler {
+    background-color: var(--gris);
+}
+
 .vide {
     color: var(--gris);
     font-style: italic;

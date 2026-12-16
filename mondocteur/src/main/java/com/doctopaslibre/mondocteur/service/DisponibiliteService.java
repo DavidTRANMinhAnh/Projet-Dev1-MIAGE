@@ -54,6 +54,58 @@ public class DisponibiliteService {
      *         si le patient n'existe pas ou s'il n'est pas Santé+
      */
     public void definirDisponibilites(DisponibiliteDto dto) {
+        Utilisateur patient = verifier(dto);
+
+        Disponibilitepatient dispo = new Disponibilitepatient();
+        // "code" est un texte sans auto-incrément : on génère un identifiant unique
+        dispo.setCode(UUID.randomUUID().toString());
+        remplir(dispo, dto);
+        dispo.setCode1(patient);
+        disponibiliteRepository.save(dispo);
+    }
+
+    /**
+     * Retourne la disponibilité qui a ce code, pour préremplir le formulaire de modification.
+     *
+     * @param code identifiant de la disponibilité
+     * @throws IllegalArgumentException si aucune disponibilité n'a ce code
+     */
+    public DisponibiliteDto trouver(String code) {
+        return disponibiliteRepository.findById(code)
+                .map(this::versDto)
+                .orElseThrow(() -> new IllegalArgumentException("Disponibilité introuvable."));
+    }
+
+    /**
+     * Met à jour une disponibilité existante (même contrôles que l'ajout).
+     *
+     * Avec JPA, pas de requête UPDATE à écrire : on charge l'entité, on change
+     * ses champs, puis save() fait un UPDATE car le code existe déjà en base.
+     *
+     * @param dto la disponibilité modifiée ; dto.getCode() désigne la ligne à modifier
+     * @throws IllegalArgumentException si les heures sont incohérentes, si le patient
+     *         n'est pas Santé+, si la disponibilité n'existe pas ou appartient à un autre patient
+     */
+    public void modifier(DisponibiliteDto dto) {
+        Utilisateur patient = verifier(dto);
+
+        Disponibilitepatient dispo = disponibiliteRepository.findById(dto.getCode())
+                .orElseThrow(() -> new IllegalArgumentException("Disponibilité introuvable."));
+        // Un patient ne peut modifier que ses propres disponibilités
+        if (dispo.getCode1() == null || !patient.getCode().equals(dispo.getCode1().getCode())) {
+            throw new IllegalArgumentException("Cette disponibilité ne vous appartient pas.");
+        }
+
+        remplir(dispo, dto);
+        disponibiliteRepository.save(dispo);
+    }
+
+    /**
+     * Contrôles communs à l'ajout et à la modification.
+     *
+     * @return le patient (Santé+) propriétaire de la disponibilité
+     */
+    private Utilisateur verifier(DisponibiliteDto dto) {
         // Les deux heures sont obligatoires
         if (dto.getHeureDebut() == null || dto.getHeureFin() == null) {
             throw new IllegalArgumentException("L'heure de début et l'heure de fin sont obligatoires.");
@@ -70,16 +122,15 @@ public class DisponibiliteService {
         if (!Abonnement.SANTE_PLUS.correspond(patient.getAbonement())) {
             throw new IllegalArgumentException("Cette fonctionnalité est réservée aux patients Santé+.");
         }
+        return patient;
+    }
 
-        Disponibilitepatient dispo = new Disponibilitepatient();
-        // "code" est un texte sans auto-incrément : on génère un identifiant unique
-        dispo.setCode(UUID.randomUUID().toString());
+    // Copie les champs saisis dans l'entité
+    private void remplir(Disponibilitepatient dispo, DisponibiliteDto dto) {
         dispo.setDated(dto.getDateD());
         dispo.setJoursemaine(dto.getJourSemaine());
         dispo.setHeuredebut(dto.getHeureDebut());
         dispo.setHeurefin(dto.getHeureFin());
-        dispo.setCode1(patient);
-        disponibiliteRepository.save(dispo);
     }
 
     /**
