@@ -1,8 +1,6 @@
-package com.doctopaslibre.mondocteur.service.personnelSante;
+package com.doctopaslibre.mondocteur.service.Specialite.StrategieRdv;
 
-public class StrategieMultiRdv implements StrategieRdv {
-
-
+public class StrategieMonoRdv implements StrategieRdv {
     @Override
     public boolean prendrerdv() {
         // implémenté la logique de la prise de rdv

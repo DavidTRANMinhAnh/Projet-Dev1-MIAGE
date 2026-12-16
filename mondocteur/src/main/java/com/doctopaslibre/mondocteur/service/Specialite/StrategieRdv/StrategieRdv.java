@@ -1,4 +1,4 @@
-package com.doctopaslibre.mondocteur.service.personnelSante;
+package com.doctopaslibre.mondocteur.service.Specialite.StrategieRdv;
 @FunctionalInterface
 public interface StrategieRdv {
 
