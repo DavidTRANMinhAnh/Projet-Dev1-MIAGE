@@ -1,50 +1,295 @@
 <!DOCTYPE html>
 <!--
     Page d'accueil de l'application (HomeController, GET /).
+    Styles : static/css/accueil.css
 
-    Contient les liens vers les pages de l'application.
-    Ajoutez un <li> ici à chaque nouvelle page.
+    Liens encore sans page derrière (à créer) : /connexion, /inscription,
+    la recherche, les spécialités et les pages du pied de page (href="#").
 -->
 <html lang="fr" xmlns:th="http://www.thymeleaf.org">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Accueil - DoctoPasLibre</title>
-    <!-- On réutilise la feuille de style existante pour garder le même rendu -->
-    <link rel="stylesheet" th:href="@{/css/disponibilites.css}">
-    <style>
-        /* Boutons Connexion / Inscription en haut de la page */
-        .actions-compte {
-            display: flex;
-            justify-content: flex-end;
-            gap: 12px;
-        }
-        /* Un lien <a> stylé comme un bouton : on retire le soulignement */
-        .actions-compte .bouton {
-            text-decoration: none;
-        }
-    </style>
+    <title>DoctoPasLibre - Prenez rendez-vous avec un médecin</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap">
+    <link rel="stylesheet" th:href="@{/css/accueil.css}">
 </head>
 <body>
 
-<main class="conteneur">
+<!-- ===================== En-tête ===================== -->
+<header class="entete">
+    <div class="conteneur">
+        <a class="logo" th:href="@{/}">
+            <span class="logo-icone">+</span>
+            <span>Docto<span class="pas">Pas</span>Libre</span>
+        </a>
+        <nav class="menu">
+            <a href="#etapes">Comment ça marche</a>
+            <a href="#offres">Patient+</a>
+            <a href="#offres">Espace professionnel</a>
+        </nav>
+        <div class="compte">
+            <a class="btn btn-contour" th:href="@{/connexion}">Se connecter</a>
+            <a class="btn btn-plein" th:href="@{/inscription}">S'inscrire</a>
+        </div>
+    </div>
+</header>
 
-    <!-- Accès au compte : les pages /connexion et /inscription restent à créer -->
-    <nav class="actions-compte">
-        <a class="bouton bouton-principal" th:href="@{/connexion}">Connexion</a>
-        <a class="bouton bouton-supprimer" th:href="@{/inscription}">Inscription</a>
-    </nav>
+<main>
 
-    <h1>DoctoPasLibre</h1>
-    <p class="intro">Bienvenue sur MonDocteur. Choisissez une page :</p>
+    <!-- ===================== Héros ===================== -->
+    <section class="heros">
+        <div class="conteneur">
+            <div>
+                <span class="badge">Plateforme française, données hébergées en France</span>
+                <h1>Votre rendez-vous médical, <em>simplement</em> et en toute confiance.</h1>
+                <p class="sous-titre">
+                    Trouvez un médecin ou un professionnel de santé près de chez vous
+                    et réservez un créneau en quelques clics, 24h/24.
+                </p>
 
-    <h2>Espace patient</h2>
-    <ul>
-        <!-- @{...} construit l'URL à partir de la racine de l'application -->
-        <li><a th:href="@{/patient/disponibilites}">Mes disponibilités</a></li>
-    </ul>
+                <!-- Recherche : pas encore de page de résultats -->
+                <form class="recherche" action="#" method="get">
+                    <label>
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#0f6b5e" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>
+                        <input type="text" name="q" placeholder="Spécialité, médecin...">
+                    </label>
+                    <label>
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#f26b5b" stroke-width="2"><path d="M12 22s7-6.5 7-12a7 7 0 0 0-14 0c0 5.5 7 12 7 12z"/><circle cx="12" cy="10" r="2.5"/></svg>
+                        <input type="text" name="lieu" placeholder="Ville ou code postal">
+                    </label>
+                    <button class="btn btn-corail" type="submit">Rechercher</button>
+                </form>
+
+                <ul class="atouts">
+                    <li>Gratuit pour les patients</li>
+                    <li>Rappels par e-mail et SMS</li>
+                    <li>Annulation en ligne</li>
+                </ul>
+            </div>
+
+            <!-- Carte de démonstration : données fictives -->
+            <div class="carte-medecin">
+                <div class="medecin">
+                    <div class="avatar">CM</div>
+                    <div>
+                        <strong>Dr Camille Martin</strong>
+                        <small>Médecin généraliste · Secteur 1</small>
+                        <small>12 rue des Lilas, 75011 Paris</small>
+                    </div>
+                </div>
+                <div class="creneaux">
+                    <div class="jour">Lun.<small>14 déc.</small></div>
+                    <div class="jour">Mar.<small>15 déc.</small></div>
+                    <div class="jour">Mer.<small>16 déc.</small></div>
+                    <div class="jour">Jeu.<small>17 déc.</small></div>
+
+                    <div class="creneau">09:00</div>
+                    <div class="creneau">08:45</div>
+                    <div class="creneau vide">-</div>
+                    <div class="creneau">09:15</div>
+
+                    <div class="creneau choisi">10:30</div>
+                    <div class="creneau">11:00</div>
+                    <div class="creneau">15:30</div>
+                    <div class="creneau">10:00</div>
+
+                    <div class="creneau">14:15</div>
+                    <div class="creneau vide">-</div>
+                    <div class="creneau">17:00</div>
+                    <div class="creneau">16:45</div>
+                </div>
+                <a class="btn btn-plein" href="#">Réserver lundi 14 déc. à 10:30</a>
+            </div>
+        </div>
+    </section>
+
+    <!-- ===================== Spécialités ===================== -->
+    <section class="section">
+        <div class="conteneur">
+            <div class="titre-section">
+                <span class="surtitre">Spécialités</span>
+                <h2>Les spécialités les plus recherchées</h2>
+                <p>Accédez directement aux praticiens disponibles près de chez vous.</p>
+            </div>
+
+            <div class="grille-specialites">
+                <a class="specialite" href="#">
+                    <span class="icone"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 3v6a4 4 0 0 0 8 0V3"/><path d="M10 13v3a5 5 0 0 0 10 0v-2"/><circle cx="20" cy="12" r="2"/></svg></span>
+                    <span><strong>Médecin généraliste</strong><small>1 240 praticiens</small></span>
+                </a>
+                <a class="specialite" href="#">
+                    <span class="icone"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 3c-2 0-3 2-3 4 0 3 1 5 2 8s1 6 3 6 1.5-5 3-5 1 5 3 5 2-3 3-6 2-5 2-8c0-2-1-4-3-4s-3 1-5 1-3-1-5-1z"/></svg></span>
+                    <span><strong>Chirurgien-dentiste</strong><small>860 praticiens</small></span>
+                </a>
+                <a class="specialite" href="#">
+                    <span class="icone"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></span>
+                    <span><strong>Ophtalmologue</strong><small>310 praticiens</small></span>
+                </a>
+                <a class="specialite" href="#">
+                    <span class="icone"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 21s-8-5-8-11a4.5 4.5 0 0 1 8-3 4.5 4.5 0 0 1 8 3c0 6-8 11-8 11z"/></svg></span>
+                    <span><strong>Cardiologue</strong><small>225 praticiens</small></span>
+                </a>
+                <a class="specialite" href="#">
+                    <span class="icone"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg></span>
+                    <span><strong>Dermatologue</strong><small>190 praticiens</small></span>
+                </a>
+                <a class="specialite" href="#">
+                    <span class="icone"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="8" r="3.5"/><circle cx="17" cy="10" r="2.5"/><path d="M3 20a6 6 0 0 1 12 0M14 20a4 4 0 0 1 7-2.5"/></svg></span>
+                    <span><strong>Pédiatre</strong><small>275 praticiens</small></span>
+                </a>
+                <a class="specialite" href="#">
+                    <span class="icone"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 21V3M6 9l6-6 6 6M7 14h10"/></svg></span>
+                    <span><strong>Kinésithérapeute</strong><small>640 praticiens</small></span>
+                </a>
+                <a class="specialite" href="#">
+                    <span class="icone"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M8 14s1.5 2 4 2 4-2 4-2"/><path d="M9 9h.01M15 9h.01"/></svg></span>
+                    <span><strong>Psychologue</strong><small>410 praticiens</small></span>
+                </a>
+            </div>
+
+            <div class="centre">
+                <a class="btn btn-contour" href="#">Voir toutes les spécialités</a>
+            </div>
+        </div>
+    </section>
+
+    <!-- ===================== Comment ça marche ===================== -->
+    <section class="section section-grise" id="etapes">
+        <div class="conteneur">
+            <div class="titre-section">
+                <span class="surtitre">Comment ça marche</span>
+                <h2>Un rendez-vous en 3 étapes</h2>
+                <p>Pas d'attente au téléphone : tout se fait en ligne, à votre rythme.</p>
+            </div>
+
+            <div class="grille-etapes">
+                <article class="etape">
+                    <span class="numero">1</span>
+                    <h3>Recherchez</h3>
+                    <p>Indiquez une spécialité ou le nom d'un praticien, puis votre ville.
+                        Comparez les disponibilités et les informations du cabinet.</p>
+                </article>
+                <article class="etape">
+                    <span class="numero">2</span>
+                    <h3>Choisissez un créneau</h3>
+                    <p>Sélectionnez l'horaire qui vous convient et précisez le motif de consultation.
+                        Aucun paiement n'est demandé.</p>
+                </article>
+                <article class="etape">
+                    <span class="numero">3</span>
+                    <h3>Recevez votre confirmation</h3>
+                    <p>Un e-mail de confirmation vous est envoyé, avec un rappel avant le rendez-vous.
+                        Vous pouvez annuler ou déplacer en ligne.</p>
+                </article>
+            </div>
+        </div>
+    </section>
+
+    <!-- ===================== Offres ===================== -->
+    <section class="section" id="offres">
+        <div class="conteneur grille-offres">
+            <div class="offre offre-patient">
+                <span class="etiquette">PATIENT+</span>
+                <h2>Plus de souplesse pour vous et vos proches</h2>
+                <p>L'abonnement Patient+ complète le service gratuit avec des fonctions pratiques au quotidien.</p>
+                <ul>
+                    <li>Gérez les rendez-vous de toute la famille depuis un seul compte</li>
+                    <li>Alerte dès qu'un créneau plus proche se libère</li>
+                    <li>Historique de vos consultations et rappels personnalisés</li>
+                </ul>
+                <!-- Fonction Santé+ déjà disponible : définir ses disponibilités -->
+                <a class="btn btn-corail" th:href="@{/patient/disponibilites}">Découvrir Patient+</a>
+                <p class="prix"><strong>4,99 €</strong> / mois, sans engagement</p>
+            </div>
+
+            <div class="offre offre-pro">
+                <span class="etiquette">PROFESSIONNELS DE SANTÉ</span>
+                <h2>Gérez votre agenda en toute simplicité</h2>
+                <p>Une solution simple pour les médecins et le personnel de santé, pensée avec et pour les praticiens.</p>
+                <ul>
+                    <li>Agenda en ligne et gestion des créneaux par motif</li>
+                    <li>Moins de rendez-vous non honorés grâce aux rappels</li>
+                    <li>Accès partagé avec votre secrétariat</li>
+                </ul>
+                <a class="btn btn-blanc" href="#">Rejoindre DoctoPasLibre Pro</a>
+            </div>
+        </div>
+    </section>
+
+    <!-- ===================== Confiance ===================== -->
+    <section class="confiance">
+        <div class="conteneur">
+            <div>
+                <div>
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3 4 6v6c0 5 3.5 8 8 9 4.5-1 8-4 8-9V6z"/></svg>
+                    <span><strong>Hébergement de données de santé</strong>
+                        <small>Données hébergées chez un hébergeur certifié HDS, en France.</small></span>
+                </div>
+            </div>
+            <div>
+                <div>
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>
+                    <span><strong>Conforme au RGPD</strong>
+                        <small>Vos données ne sont ni vendues ni utilisées à des fins publicitaires.</small></span>
+                </div>
+            </div>
+            <div>
+                <div>
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+                    <span><strong>Vos droits, à tout moment</strong>
+                        <small>Accès, rectification, suppression : directement depuis votre compte.</small></span>
+                </div>
+            </div>
+        </div>
+    </section>
 
 </main>
+
+<!-- ===================== Pied de page ===================== -->
+<footer class="pied">
+    <div class="conteneur">
+        <div class="pied-grille">
+            <div>
+                <div class="logo-texte">Docto<span class="pas">Pas</span>Libre</div>
+                <p>La prise de rendez-vous médicaux en ligne, simple, française et respectueuse de vos données.</p>
+                <span class="urgence">En cas d'urgence, appelez le 15 ou le 112.</span>
+            </div>
+            <div>
+                <h4>Patients</h4>
+                <ul>
+                    <li><a href="#">Rechercher un praticien</a></li>
+                    <li><a th:href="@{/inscription}">Créer un compte</a></li>
+                    <li><a th:href="@{/patient/disponibilites}">Patient+</a></li>
+                    <li><a href="#">Aide et FAQ</a></li>
+                </ul>
+            </div>
+            <div>
+                <h4>Professionnels</h4>
+                <ul>
+                    <li><a href="#">Espace professionnel</a></li>
+                    <li><a href="#">Inscrire mon cabinet</a></li>
+                    <li><a href="#">Tarifs Pro</a></li>
+                </ul>
+            </div>
+            <div>
+                <h4>Informations légales</h4>
+                <ul>
+                    <li><a href="#">Mentions légales</a></li>
+                    <li><a href="#">Conditions générales d'utilisation</a></li>
+                    <li><a href="#">Politique de confidentialité (RGPD)</a></li>
+                    <li><a href="#">Protection des données de santé</a></li>
+                    <li><a href="#">Gestion des cookies</a></li>
+                </ul>
+            </div>
+        </div>
+        <div class="pied-bas">
+            <span>© 2026 DoctoPasLibre - Projet universitaire M1 MIAGE. Données fictives.</span>
+            <span>Contact DPO : dpo@doctopaslibre.example</span>
+        </div>
+    </div>
+</footer>
 
 </body>
 </html>
