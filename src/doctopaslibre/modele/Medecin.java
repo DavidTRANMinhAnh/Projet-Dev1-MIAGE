@@ -18,7 +18,10 @@ public class Medecin extends Utilisateur
 	 * Propriétés.
 	 */
 	private String numeroRPPS;		// Numéro RPPS (11 chiffres).
-	private String politique;		// Politique d'annulation (US.M.3).
+	private String politique;		// Politique d'annulation (US.M.3), sous forme de texte : NON MODIFIÉ.
+	// DÉCISION SANS ACCORD : CHAMP AJOUTÉ À CÔTÉ DU TEXTE. AVANT : IL N'Y AVAIT QUE LE TEXTE "politique".
+	// ON GARDE LE TEXTE POUR NE RIEN CASSER CHEZ LES AUTRES (getPolitique() renvoie toujours un String).
+	private PolitiqueAnnulation regleAnnulation;		// La règle précise : un blocage avec un délai en heures.
 
 	/*----- Un compte médecin est toujours créé "en attente" -----*/
 	private StatutVerification statutVerification = StatutVerification.EN_ATTENTE;
@@ -136,6 +139,18 @@ public class Medecin extends Utilisateur
 		}
 
 	/*----- US.M.3 -----*/
+	// US.M.3 : le médecin choisit sa règle (séance due ou blocage) et son délai.
+	// DÉCISION SANS ACCORD : MÉTHODE AJOUTÉE (MÊME NOM, AUTRE PARAMÈTRE). AVANT : IL N'Y AVAIT QUE LA VERSION (String) CI-DESSOUS, VIDE.
+	// LA RÈGLE EST RANGÉE, ET LE TEXTE À AFFICHER AUX PATIENTS EST MIS À JOUR EN MÊME TEMPS ("politique affichée avant réservation").
+	public void definirPolitiqueAnnulation (PolitiqueAnnulation regle)
+		{
+		this.regleAnnulation = regle;
+		this.politique = (regle == null) ? null : regle.toString();
+		}
+
+	public PolitiqueAnnulation getRegleAnnulation () { return this.regleAnnulation; }
+
+
 	public void definirPolitiqueAnnulation (String politique)
 		{
 		// A définir plus tard (US.M.3, Assia).
