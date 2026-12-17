@@ -38,7 +38,7 @@ public class AppTestModeration
 
 		/*----- US.M.3 : politique d'annulation -----*/
 		System.out.println("----- US.M.3 : politique d'annulation -----");
-		verifier("Pas de regle au depart", martin.getTypeAnnulation() == 0 && martin.getPolitique() == null && !martin.politiqueEstAppliquee(1));
+		verifier("Pas de regle au depart", martin.getTypeAnnulation() == Medecin.AUCUNE && martin.getPolitique() == null && !martin.politiqueEstAppliquee(1));
 		martin.definirPolitiqueAnnulation(Medecin.BLOCAGE, 24);
 		verifier("Blocage avec un delai precis", martin.getTypeAnnulation() == Medecin.BLOCAGE && martin.getDelaiAnnulationHeures() == 24);
 		verifier("Texte affiche aux patients mis a jour", martin.getPolitique().equals("Blocage de la réservation en ligne si annulation moins de 24 h avant le rendez-vous : il faudra appeler le médecin"));

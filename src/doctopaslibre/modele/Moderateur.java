@@ -22,7 +22,7 @@ public class Moderateur extends Utilisateur
 
 
 	/**
-	 * Méthodes du UML (à définir plus tard).
+	 * Méthodes du UML. US.MOD.1 est faite ici ; US.MOD.2 et US.MOD.3 restent à définir plus tard.
 	 */
 
 	/*----- US.MOD.1 : valider un médecin -----*/

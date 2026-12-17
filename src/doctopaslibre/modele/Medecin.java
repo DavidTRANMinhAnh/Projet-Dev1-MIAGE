@@ -18,12 +18,15 @@ public class Medecin extends Utilisateur
 	 * Propriétés.
 	 */
 	private String numeroRPPS;		// Numéro RPPS (11 chiffres).
-	private String politique;		// Politique d'annulation (US.M.3), sous forme de texte : NON MODIFIÉ.
-	// DÉCISION SANS ACCORD : DEUX CHAMPS AJOUTÉS À CÔTÉ DU TEXTE, DIRECTEMENT DANS Medecin (PAS DE NOUVELLE CLASSE).
-	// AVANT : IL N'Y AVAIT QUE LE TEXTE "politique". ON LE GARDE POUR NE RIEN CASSER CHEZ LES AUTRES (getPolitique() renvoie toujours un String).
+	private String politique;		// Politique d'annulation (US.M.3), sous forme de texte : affichée aux patients avant la réservation.
+
+	/*----- US.M.3 : la règle d'annulation (type et délai) -----*/
+	// DÉCISION SANS ACCORD : CES CINQ ÉLÉMENTS SONT AJOUTÉS DIRECTEMENT DANS Medecin (PAS DE NOUVELLE CLASSE). AVANT : IL N'Y AVAIT QUE LE TEXTE "politique".
+	// ON GARDE LE TEXTE POUR NE RIEN CASSER CHEZ LES AUTRES (getPolitique() renvoie toujours un String).
+	public static final int AUCUNE = 0;			// Pas de règle définie.
 	public static final int BLOCAGE = 1;		// Le patient ne peut plus réserver en ligne avec ce médecin : il doit l'appeler.
 	public static final int SEANCE_DUE = 2;		// Le patient reçoit une facture par e-mail (aucun paiement sur la plateforme).
-	private int typeAnnulation;					// 0 = pas de règle, sinon BLOCAGE ou SEANCE_DUE.
+	private int typeAnnulation = AUCUNE;		// AUCUNE, BLOCAGE ou SEANCE_DUE.
 	private int delaiAnnulationHeures;			// Délai d'annulation, en heures avant le rendez-vous.
 
 	/*----- Un compte médecin est toujours créé "en attente" -----*/
@@ -141,8 +144,14 @@ public class Medecin extends Utilisateur
 		// A définir plus tard (US.M.2, Sylvain).
 		}
 
-	/*----- US.M.3 -----*/
-	// US.M.3 : le médecin choisit sa règle (BLOCAGE ou SEANCE_DUE) et son délai d'annulation.
+	/*----- US.M.3 : politique d'annulation -----*/
+	// Version du UML de l'équipe : laissée telle quelle (vide). On utilise la version ci-dessous, avec un type et un délai.
+	public void definirPolitiqueAnnulation (String politique)
+		{
+		// A définir plus tard (US.M.3, Assia).
+		}
+
+	// Le médecin choisit sa règle (BLOCAGE ou SEANCE_DUE) et son délai d'annulation.
 	// DÉCISION SANS ACCORD : MÉTHODE AJOUTÉE (MÊME NOM, AUTRES PARAMÈTRES). AVANT : IL N'Y AVAIT QUE LA VERSION (String) CI-DESSOUS, VIDE.
 	// DÉCISION SANS ACCORD : UN TYPE INCONNU OU UN DÉLAI NÉGATIF EST IGNORÉ EN SILENCE (LA RÈGLE PRÉCÉDENTE RESTE). AVANT : RIEN.
 	// LE TEXTE À AFFICHER AUX PATIENTS EST MIS À JOUR EN MÊME TEMPS ("politique affichée avant réservation").
@@ -168,7 +177,7 @@ public class Medecin extends Utilisateur
 	// EXEMPLE : DÉLAI 24 H, ANNULATION À 24 H PILE = NON APPLIQUÉE. SANS RÈGLE DÉFINIE : JAMAIS APPLIQUÉE.
 	public boolean politiqueEstAppliquee (int heuresAvantRdv)
 		{
-		return this.typeAnnulation != 0 && heuresAvantRdv < this.delaiAnnulationHeures;
+		return this.typeAnnulation != AUCUNE && heuresAvantRdv < this.delaiAnnulationHeures;
 		}
 
 	// Séance due : prépare le courrier (e-mail) qui déclenche l'envoi de la facture au patient.
@@ -188,13 +197,8 @@ public class Medecin extends Utilisateur
 			+ "Le paiement se fait en dehors de la plateforme.";
 		}
 
-	public void definirPolitiqueAnnulation (String politique)
-		{
-		// A définir plus tard (US.M.3, Assia).
-		}
-
-	/*----- US.M.4 -----*/
-	// US.M.4 : le médecin dépose un diplôme (PDF ou image).
+	/*----- US.M.4 : dépôt des diplômes -----*/
+	// Le médecin dépose un diplôme (PDF ou image).
 	// DÉCISION SANS ACCORD : AVANT : CORPS VIDE ("A définir plus tard"). LA SIGNATURE NE CHANGE PAS.
 	// DÉCISION SANS ACCORD : UN FICHIER AU MAUVAIS FORMAT, OU DÉJÀ DÉPOSÉ, EST IGNORÉ EN SILENCE (AUCUN MESSAGE).
 	// DÉCISION SANS ACCORD : SI LE MÉDECIN ÉTAIT REFUSÉ, UN NOUVEAU DÉPÔT LE REMET « EN ATTENTE »
