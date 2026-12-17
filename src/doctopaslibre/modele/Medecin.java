@@ -21,12 +21,17 @@ public class Medecin extends Utilisateur
 	private String politique;		// Politique d'annulation (US.M.3), sous forme de texte : affichée aux patients avant la réservation.
 
 	/*----- US.M.3 : la règle d'annulation (type et délai) -----*/
-	// DÉCISION SANS ACCORD : CES CINQ ÉLÉMENTS SONT AJOUTÉS DIRECTEMENT DANS Medecin (PAS DE NOUVELLE CLASSE). AVANT : IL N'Y AVAIT QUE LE TEXTE "politique".
+	// DÉCISION SANS ACCORD : TOUT EST AJOUTÉ DIRECTEMENT DANS Medecin (PAS DE NOUVEAU FICHIER NI DE NOUVELLE CLASSE). AVANT : IL N'Y AVAIT QUE LE TEXTE "politique".
 	// ON GARDE LE TEXTE POUR NE RIEN CASSER CHEZ LES AUTRES (getPolitique() renvoie toujours un String).
-	public static final int AUCUNE = 0;			// Pas de règle définie.
-	public static final int BLOCAGE = 1;		// Le patient ne peut plus réserver en ligne avec ce médecin : il doit l'appeler.
-	public static final int SEANCE_DUE = 2;		// Le patient reçoit une facture par e-mail (aucun paiement sur la plateforme).
-	private int typeAnnulation = AUCUNE;		// AUCUNE, BLOCAGE ou SEANCE_DUE.
+	// DÉCISION SANS ACCORD : LE TYPE EST UN ENUM, COMME StatutVerification CHEZ HIBA. AVANT : RIEN (J'AVAIS D'ABORD UTILISÉ DES NUMÉROS 0, 1, 2).
+	public enum TypeAnnulation
+		{
+		AUCUNE,			// Pas de règle définie.
+		BLOCAGE,		// Le patient ne peut plus réserver en ligne avec ce médecin : il doit l'appeler.
+		SEANCE_DUE		// Le patient reçoit une facture par e-mail (aucun paiement sur la plateforme).
+		}
+
+	private TypeAnnulation typeAnnulation = TypeAnnulation.AUCUNE;
 	private int delaiAnnulationHeures;			// Délai d'annulation, en heures avant le rendez-vous.
 
 	/*----- Un compte médecin est toujours créé "en attente" -----*/
@@ -151,25 +156,25 @@ public class Medecin extends Utilisateur
 		// A définir plus tard (US.M.3, Assia).
 		}
 
-	// Le médecin choisit sa règle (BLOCAGE ou SEANCE_DUE) et son délai d'annulation.
+	// Le médecin choisit sa règle (TypeAnnulation.BLOCAGE ou TypeAnnulation.SEANCE_DUE) et son délai d'annulation.
 	// DÉCISION SANS ACCORD : MÉTHODE AJOUTÉE (MÊME NOM, AUTRES PARAMÈTRES). AVANT : IL N'Y AVAIT QUE LA VERSION (String) CI-DESSOUS, VIDE.
-	// DÉCISION SANS ACCORD : UN TYPE INCONNU OU UN DÉLAI NÉGATIF EST IGNORÉ EN SILENCE (LA RÈGLE PRÉCÉDENTE RESTE). AVANT : RIEN.
+	// DÉCISION SANS ACCORD : UN TYPE VIDE (null), AUCUNE OU UN DÉLAI NÉGATIF EST IGNORÉ EN SILENCE (LA RÈGLE PRÉCÉDENTE RESTE). AVANT : RIEN.
 	// LE TEXTE À AFFICHER AUX PATIENTS EST MIS À JOUR EN MÊME TEMPS ("politique affichée avant réservation").
-	public void definirPolitiqueAnnulation (int type, int delaiHeures)
+	public void definirPolitiqueAnnulation (TypeAnnulation type, int delaiHeures)
 		{
-		if ((type != BLOCAGE && type != SEANCE_DUE) || delaiHeures < 0)
+		if (type == null || type == TypeAnnulation.AUCUNE || delaiHeures < 0)
 			return;
 
 		this.typeAnnulation = type;
 		this.delaiAnnulationHeures = delaiHeures;
 
-		if (type == BLOCAGE)
+		if (type == TypeAnnulation.BLOCAGE)
 			this.politique = "Blocage de la réservation en ligne si annulation moins de " + delaiHeures + " h avant le rendez-vous : il faudra appeler le médecin";
 		else
 			this.politique = "Séance due si annulation moins de " + delaiHeures + " h avant le rendez-vous : une facture sera envoyée par e-mail (aucun paiement sur la plateforme)";
 		}
 
-	public int getTypeAnnulation () { return this.typeAnnulation; }
+	public TypeAnnulation getTypeAnnulation () { return this.typeAnnulation; }
 	public int getDelaiAnnulationHeures () { return this.delaiAnnulationHeures; }
 
 	// La règle s'applique-t-elle à une annulation faite "heuresAvantRdv" heures avant le rendez-vous ?
@@ -177,7 +182,7 @@ public class Medecin extends Utilisateur
 	// EXEMPLE : DÉLAI 24 H, ANNULATION À 24 H PILE = NON APPLIQUÉE. SANS RÈGLE DÉFINIE : JAMAIS APPLIQUÉE.
 	public boolean politiqueEstAppliquee (int heuresAvantRdv)
 		{
-		return this.typeAnnulation != AUCUNE && heuresAvantRdv < this.delaiAnnulationHeures;
+		return this.typeAnnulation != TypeAnnulation.AUCUNE && heuresAvantRdv < this.delaiAnnulationHeures;
 		}
 
 	// Séance due : prépare le courrier (e-mail) qui déclenche l'envoi de la facture au patient.
@@ -186,7 +191,7 @@ public class Medecin extends Utilisateur
 	// Renvoie null si la règle est un blocage, si elle ne s'applique pas ou s'il n'y a pas de patient.
 	public String courrierFactureSeanceDue (Patient patient, int heuresAvantRdv)
 		{
-		if (patient == null || this.typeAnnulation != SEANCE_DUE || !this.politiqueEstAppliquee(heuresAvantRdv))
+		if (patient == null || this.typeAnnulation != TypeAnnulation.SEANCE_DUE || !this.politiqueEstAppliquee(heuresAvantRdv))
 			return null;
 
 		return "À : " + patient.getAdressemail() + "\n"

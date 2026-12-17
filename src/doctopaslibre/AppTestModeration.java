@@ -4,6 +4,7 @@ import doctopaslibre.depot.DepotUtilisateurs;
 import doctopaslibre.depot.DepotUtilisateursMemoire;
 import doctopaslibre.modele.Document;
 import doctopaslibre.modele.Medecin;
+import doctopaslibre.modele.Medecin.TypeAnnulation;
 import doctopaslibre.modele.Moderateur;
 import doctopaslibre.modele.Patient;
 import doctopaslibre.modele.StatutVerification;
@@ -38,24 +39,25 @@ public class AppTestModeration
 
 		/*----- US.M.3 : politique d'annulation -----*/
 		System.out.println("----- US.M.3 : politique d'annulation -----");
-		verifier("Pas de regle au depart", martin.getTypeAnnulation() == Medecin.AUCUNE && martin.getPolitique() == null && !martin.politiqueEstAppliquee(1));
-		martin.definirPolitiqueAnnulation(Medecin.BLOCAGE, 24);
-		verifier("Blocage avec un delai precis", martin.getTypeAnnulation() == Medecin.BLOCAGE && martin.getDelaiAnnulationHeures() == 24);
+		verifier("Pas de regle au depart", martin.getTypeAnnulation() == TypeAnnulation.AUCUNE && martin.getPolitique() == null && !martin.politiqueEstAppliquee(1));
+		martin.definirPolitiqueAnnulation(TypeAnnulation.BLOCAGE, 24);
+		verifier("Blocage avec un delai precis", martin.getTypeAnnulation() == TypeAnnulation.BLOCAGE && martin.getDelaiAnnulationHeures() == 24);
 		verifier("Texte affiche aux patients mis a jour", martin.getPolitique().equals("Blocage de la réservation en ligne si annulation moins de 24 h avant le rendez-vous : il faudra appeler le médecin"));
 		verifier("Annulation a 10 h : la regle s'applique", martin.politiqueEstAppliquee(10));
 		verifier("Annulation a 30 h : la regle ne s'applique pas", !martin.politiqueEstAppliquee(30));
 		verifier("Annulation a 24 h pile : la regle ne s'applique pas", !martin.politiqueEstAppliquee(24));
 		verifier("Blocage : pas de courrier de facture", martin.courrierFactureSeanceDue(camille, 10) == null);
-		martin.definirPolitiqueAnnulation(Medecin.SEANCE_DUE, 48);
-		verifier("Seance due : le medecin change de regle et de delai", martin.getTypeAnnulation() == Medecin.SEANCE_DUE && martin.getDelaiAnnulationHeures() == 48);
+		martin.definirPolitiqueAnnulation(TypeAnnulation.SEANCE_DUE, 48);
+		verifier("Seance due : le medecin change de regle et de delai", martin.getTypeAnnulation() == TypeAnnulation.SEANCE_DUE && martin.getDelaiAnnulationHeures() == 48);
 		verifier("Texte seance due : facture par e-mail, pas de paiement", martin.getPolitique().contains("48 h") && martin.getPolitique().contains("facture") && martin.getPolitique().contains("aucun paiement"));
 		String courrier = martin.courrierFactureSeanceDue(camille, 10);
 		verifier("Seance due : courrier prepare pour le patient", courrier != null && courrier.contains("camille@mail.fr") && courrier.contains("Facture") && courrier.contains("Dr Martin"));
 		verifier("Seance due : pas de courrier si annulation assez tot", martin.courrierFactureSeanceDue(camille, 60) == null);
 		verifier("Seance due : pas de courrier sans patient", martin.courrierFactureSeanceDue(null, 10) == null);
-		martin.definirPolitiqueAnnulation(99, 10);
-		martin.definirPolitiqueAnnulation(Medecin.BLOCAGE, -5);
-		verifier("Type inconnu ou delai negatif : ignore", martin.getTypeAnnulation() == Medecin.SEANCE_DUE && martin.getDelaiAnnulationHeures() == 48);
+		martin.definirPolitiqueAnnulation(null, 10);
+		martin.definirPolitiqueAnnulation(TypeAnnulation.AUCUNE, 10);
+		martin.definirPolitiqueAnnulation(TypeAnnulation.BLOCAGE, -5);
+		verifier("Type vide, AUCUNE ou delai negatif : ignore", martin.getTypeAnnulation() == TypeAnnulation.SEANCE_DUE && martin.getDelaiAnnulationHeures() == 48);
 
 		/*----- US.M.4 : dépôt des diplômes -----*/
 		System.out.println("\n----- US.M.4 : depot des diplomes -----");
