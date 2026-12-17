@@ -3,7 +3,9 @@ package com.doctopaslibre.mondocteur.controller;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestBuilders.formLogin;
 import static org.springframework.security.test.web.servlet.response.SecurityMockMvcResultMatchers.authenticated;
 import static org.springframework.security.test.web.servlet.response.SecurityMockMvcResultMatchers.unauthenticated;
+import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.hamcrest.Matchers.containsString;
 import static org.hamcrest.Matchers.not;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
@@ -54,6 +56,54 @@ class AdministrateurSecuriteTest {
     @WithMockUser(roles = "PATIENT")
     void unPatientEstRefuse() throws Exception {
         mvc.perform(get("/admin/utilisateurs")).andExpect(status().isForbidden());
+    }
+
+    @Test
+    @WithMockUser(roles = "PATIENT")
+    void unPatientNePeutPasCreerDAdministrateur() throws Exception {
+        mvc.perform(post("/admin/administrateurs").with(csrf())
+                        .param("email", "pirate@test.fr").param("motDePasse", "Pirate#Docto2026"))
+           .andExpect(status().isForbidden());
+    }
+
+    @Test
+    @WithMockUser(username = "admin@test.fr", roles = "ADMINISTRATEUR")
+    void uneActionAdminSansJetonCsrfEstRefusee() throws Exception {
+        mvc.perform(post("/admin/administrateurs")
+                        .param("email", "pirate@test.fr").param("motDePasse", "Pirate#Docto2026"))
+           .andExpect(status().isForbidden());
+    }
+
+    @Test
+    void unVisiteurNAccedePasAuxDisponibilites() throws Exception {
+        mvc.perform(get("/patient/disponibilites"))
+           .andExpect(redirectedUrl("/connexion"));
+    }
+
+    @Test
+    @WithMockUser(roles = "PATIENT")
+    void unPatientVoitSonEspaceEtLeLienDepuisLAccueil() throws Exception {
+        mvc.perform(get("/patient")).andExpect(status().isOk());
+        mvc.perform(get("/")).andExpect(content().string(containsString("href=\"/patient\"")));
+    }
+
+    @Test
+    @WithMockUser(roles = "MEDECIN")
+    void unMedecinNAccedePasALEspacePatient() throws Exception {
+        mvc.perform(get("/patient")).andExpect(status().isForbidden());
+        mvc.perform(get("/medecin")).andExpect(status().isOk());
+    }
+
+    @Test
+    @WithMockUser(roles = "MODERATEUR")
+    void unModerateurVoitSonEspace() throws Exception {
+        mvc.perform(get("/moderateur")).andExpect(status().isOk());
+    }
+
+    @Test
+    @WithMockUser(roles = "LABORATOIRE")
+    void unLaboratoireVoitSonEspace() throws Exception {
+        mvc.perform(get("/laboratoire")).andExpect(status().isOk());
     }
 
     @Test

@@ -3,7 +3,7 @@
     Page d'accueil de l'application (HomeController, GET /).
     Styles : static/css/accueil.css
 
-    emailConnecte / estAdmin : fournis à toutes les pages par UtilisateurConnecteAdvice.
+    emailConnecte / estAdmin / espaceConnecte : fournis à toutes les pages par UtilisateurConnecteAdvice.
     Liens encore sans page derrière (à créer) : /inscription,
     la recherche, les spécialités et les pages du pied de page (href="#").
 -->
@@ -36,10 +36,11 @@
             <a class="btn btn-contour" th:href="@{/connexion}">Se connecter</a>
             <a class="btn btn-plein" th:href="@{/inscription}">S'inscrire</a>
         </div>
-        <!-- Connecté : e-mail, accès admin si besoin, déconnexion (POST, voir SecurityConfig) -->
+        <!-- Connecté : e-mail, lien vers son espace selon son rôle, déconnexion (POST, voir SecurityConfig) -->
         <form class="compte" th:unless="${emailConnecte == null}" th:action="@{/deconnexion}" method="post">
             <span class="connecte" th:text="${emailConnecte}">patient@exemple.fr</span>
-            <a class="btn btn-contour" th:if="${estAdmin}" th:href="@{/admin/utilisateurs}">Administration</a>
+            <a class="btn btn-contour" th:if="${espaceConnecte}" th:href="@{${espaceConnecte}}"
+               th:text="${estAdmin} ? 'Administration' : 'Mon espace'">Mon espace</a>
             <button class="btn btn-plein" type="submit">Se déconnecter</button>
         </form>
     </div>
@@ -208,8 +209,8 @@
                     <li>Alerte dès qu'un créneau plus proche se libère</li>
                     <li>Historique de vos consultations et rappels personnalisés</li>
                 </ul>
-                <!-- Fonction Santé+ déjà disponible : définir ses disponibilités -->
-                <a class="btn btn-corail" th:href="@{/patient/disponibilites}">Découvrir Patient+</a>
+                <!-- Page de souscription à créer ; les disponibilités sont dans l'espace patient (/patient) -->
+                <a class="btn btn-corail" href="#">Découvrir Patient+</a>
                 <p class="prix"><strong>4,99 €</strong> / mois, sans engagement</p>
             </div>
 
@@ -270,7 +271,7 @@
                 <ul>
                     <li><a href="#">Rechercher un praticien</a></li>
                     <li><a th:href="@{/inscription}">Créer un compte</a></li>
-                    <li><a th:href="@{/patient/disponibilites}">Patient+</a></li>
+                    <li><a href="#offres">Patient+</a></li>
                     <li><a href="#">Aide et FAQ</a></li>
                 </ul>
             </div>

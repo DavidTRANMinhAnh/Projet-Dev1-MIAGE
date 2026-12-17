@@ -1,5 +1,7 @@
 package com.doctopaslibre.mondocteur.controller;
 
+import java.security.Principal;
+
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.validation.BindingResult;
@@ -45,9 +47,9 @@ public class DisponibiliteController {
      * Affiche la page avec la liste des disponibilités et un formulaire vide.
      */
     @GetMapping
-    public String afficher(Model model) {
+    public String afficher(Model model, Principal principal) {
         // La liste affichée dans le tableau
-        model.addAttribute("disponibilites", disponibiliteService.lister());
+        model.addAttribute("disponibilites", disponibiliteService.lister(principal.getName()));
         // Un objet vide que le formulaire va remplir (th:object="${disponibiliteDto}")
         model.addAttribute("disponibiliteDto", new DisponibiliteDto());
         return VUE;
@@ -58,10 +60,10 @@ public class DisponibiliteController {
      * Affiche la même page, avec le formulaire prérempli par la disponibilité à modifier.
      */
     @GetMapping("/modifier/{code}")
-    public String modifier(@PathVariable("code") Integer code, Model model) {
-        model.addAttribute("disponibilites", disponibiliteService.lister());
+    public String modifier(@PathVariable("code") Integer code, Model model, Principal principal) {
+        model.addAttribute("disponibilites", disponibiliteService.lister(principal.getName()));
         try {
-            model.addAttribute("disponibiliteDto", disponibiliteService.trouver(code));
+            model.addAttribute("disponibiliteDto", disponibiliteService.trouver(code, principal.getName()));
         } catch (IllegalArgumentException e) {
             // Code inconnu (ex. disponibilité supprimée entre-temps) : formulaire vide + message
             model.addAttribute("disponibiliteDto", new DisponibiliteDto());
@@ -82,11 +84,13 @@ public class DisponibiliteController {
     @PostMapping
     public String ajouter(@Valid @ModelAttribute("disponibiliteDto") DisponibiliteDto disponibiliteDto,
                           BindingResult resultat,
-                          Model model) {
+                          Model model,
+                          Principal principal) {
+        String email = principal.getName();
 
         // 1) Le formulaire est incomplet ou mal rempli : on réaffiche la page
         if (resultat.hasErrors()) {
-            model.addAttribute("disponibilites", disponibiliteService.lister());
+            model.addAttribute("disponibilites", disponibiliteService.lister(email));
             model.addAttribute("erreur", "Le formulaire contient des erreurs : vérifiez les heures saisies.");
             // disponibiliteDto est déjà dans le modèle grâce à @ModelAttribute,
             // donc les champs saisis restent remplis.
@@ -97,13 +101,13 @@ public class DisponibiliteController {
         try {
             Integer code = disponibiliteDto.getCode();
             if (code == null) {
-                disponibiliteService.definirDisponibilites(disponibiliteDto);
+                disponibiliteService.definirDisponibilites(disponibiliteDto, email);
             } else {
-                disponibiliteService.modifier(disponibiliteDto);
+                disponibiliteService.modifier(disponibiliteDto, email);
             }
         } catch (IllegalArgumentException e) {
             // Le service refuse (ex. : heure de fin avant l'heure de début)
-            model.addAttribute("disponibilites", disponibiliteService.lister());
+            model.addAttribute("disponibilites", disponibiliteService.lister(email));
             model.addAttribute("erreur", e.getMessage());
             return VUE;
         }
@@ -114,11 +118,11 @@ public class DisponibiliteController {
 
     /**
      * POST /patient/disponibilites/supprimer/{code}
-     * Supprime la disponibilité qui a ce code.
+     * Supprime la disponibilité qui a ce code, si elle appartient au patient connecté.
      */
     @PostMapping("/supprimer/{code}")
-    public String supprimer(@PathVariable("code") Integer code) {
-        disponibiliteService.supprimer(code);
+    public String supprimer(@PathVariable("code") Integer code, Principal principal) {
+        disponibiliteService.supprimer(code, principal.getName());
         return "redirect:/patient/disponibilites";
     }
 }

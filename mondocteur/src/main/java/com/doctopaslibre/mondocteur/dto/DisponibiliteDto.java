@@ -54,13 +54,6 @@ public class DisponibiliteDto {
     private LocalTime heureFin;
 
     /**
-     * Code du patient Santé+ à qui appartient ce créneau (colonne "code_1").
-     * En attendant l'authentification, il est saisi dans le formulaire.
-     */
-    @NotNull(message = "Le code patient est obligatoire")
-    private Integer codePatient;
-
-    /**
      * Constructeur vide : obligatoire pour que Spring puisse créer l'objet
      * et le remplir avec les valeurs du formulaire.
      */
@@ -107,13 +100,5 @@ public class DisponibiliteDto {
 
     public void setHeureFin(LocalTime heureFin) {
         this.heureFin = heureFin;
-    }
-
-    public Integer getCodePatient() {
-        return codePatient;
-    }
-
-    public void setCodePatient(Integer codePatient) {
-        this.codePatient = codePatient;
     }
 }

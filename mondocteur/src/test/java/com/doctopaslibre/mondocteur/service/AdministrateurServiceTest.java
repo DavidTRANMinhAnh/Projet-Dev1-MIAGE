@@ -85,6 +85,13 @@ class AdministrateurServiceTest {
     }
 
     @Test
+    void refuserUnEmailTropLongPourLaColonne() {
+        String email51 = "a".repeat(39) + "@exemple.com"; // 39 + 12 = 51 caractères
+        assertThrows(IllegalArgumentException.class, () -> service.creerAdministrateur(email51, MDP_ROBUSTE));
+        verify(utilisateurRepository, never()).save(any());
+    }
+
+    @Test
     void refuserUnEmailDejaPris() {
         when(utilisateurRepository.existsByAdressemailIgnoreCase(ADMIN)).thenReturn(true);
         assertThrows(IllegalArgumentException.class, () -> service.creerAdministrateur(ADMIN, MDP_ROBUSTE));

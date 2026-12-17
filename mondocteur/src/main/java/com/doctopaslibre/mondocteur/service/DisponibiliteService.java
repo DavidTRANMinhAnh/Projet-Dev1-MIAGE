@@ -36,10 +36,15 @@ public class DisponibiliteService {
     }
 
     /**
-     * Retourne toutes les disponibilités enregistrées, sous forme de DTO.
+     * Retourne les disponibilités du patient connecté, sous forme de DTO.
+     *
+     * @param email e-mail du patient connecté
      */
-    public List<DisponibiliteDto> lister() {
-        return disponibiliteRepository.findAll().stream()
+    public List<DisponibiliteDto> lister(String email) {
+        return utilisateurRepository.findByAdressemailIgnoreCase(email)
+                .map(disponibiliteRepository::findByCode1)
+                .orElse(List.of())
+                .stream()
                 .map(this::versDto)
                 .toList();
     }
@@ -48,12 +53,14 @@ public class DisponibiliteService {
      * Enregistre une disponibilité après avoir vérifié qu'elle est cohérente
      * et que le patient a l'abonnement Santé+ (#28 est réservée à Santé+).
      *
-     * @param dto la disponibilité saisie dans le formulaire
+     * @param dto   la disponibilité saisie dans le formulaire
+     * @param email e-mail du patient connecté, propriétaire de la disponibilité
      * @throws IllegalArgumentException si les heures sont absentes ou incohérentes,
-     *         si le patient n'existe pas ou s'il n'est pas Santé+
+     *         si ni date ni jour n'est donné, si le patient n'existe pas ou s'il n'est pas Santé+
      */
-    public void definirDisponibilites(DisponibiliteDto dto) {
-        Utilisateur patient = verifier(dto);
+    // shortcut: synchronized protège "plus grand code + 1" sur un seul serveur, passer à une colonne identity si l'appli tourne sur plusieurs instances
+    public synchronized void definirDisponibilites(DisponibiliteDto dto, String email) {
+        Utilisateur patient = verifier(dto, email);
 
         Disponibilitepatient dispo = new Disponibilitepatient();
         // "code" est un entier sans auto-incrément en base : on prend le plus grand code + 1
@@ -66,11 +73,14 @@ public class DisponibiliteService {
     /**
      * Retourne la disponibilité qui a ce code, pour préremplir le formulaire de modification.
      *
-     * @param code identifiant de la disponibilité
-     * @throws IllegalArgumentException si aucune disponibilité n'a ce code
+     * @param code  identifiant de la disponibilité
+     * @param email e-mail du patient connecté
+     * @throws IllegalArgumentException si aucune disponibilité de ce patient n'a ce code
      */
-    public DisponibiliteDto trouver(Integer code) {
+    public DisponibiliteDto trouver(Integer code, String email) {
+        Utilisateur patient = patient(email);
         return disponibiliteRepository.findById(code)
+                .filter(d -> appartient(d, patient))
                 .map(this::versDto)
                 .orElseThrow(() -> new IllegalArgumentException("Disponibilité introuvable."));
     }
@@ -81,17 +91,18 @@ public class DisponibiliteService {
      * Avec JPA, pas de requête UPDATE à écrire : on charge l'entité, on change
      * ses champs, puis save() fait un UPDATE car le code existe déjà en base.
      *
-     * @param dto la disponibilité modifiée ; dto.getCode() désigne la ligne à modifier
+     * @param dto   la disponibilité modifiée ; dto.getCode() désigne la ligne à modifier
+     * @param email e-mail du patient connecté
      * @throws IllegalArgumentException si les heures sont incohérentes, si le patient
      *         n'est pas Santé+, si la disponibilité n'existe pas ou appartient à un autre patient
      */
-    public void modifier(DisponibiliteDto dto) {
-        Utilisateur patient = verifier(dto);
+    public void modifier(DisponibiliteDto dto, String email) {
+        Utilisateur patient = verifier(dto, email);
 
         Disponibilitepatient dispo = disponibiliteRepository.findById(dto.getCode())
                 .orElseThrow(() -> new IllegalArgumentException("Disponibilité introuvable."));
         // Un patient ne peut modifier que ses propres disponibilités
-        if (dispo.getCode1() == null || !patient.getId().equals(dispo.getCode1().getId())) {
+        if (!appartient(dispo, patient)) {
             throw new IllegalArgumentException("Cette disponibilité ne vous appartient pas.");
         }
 
@@ -104,7 +115,11 @@ public class DisponibiliteService {
      *
      * @return le patient (Santé+) propriétaire de la disponibilité
      */
-    private Utilisateur verifier(DisponibiliteDto dto) {
+    private Utilisateur verifier(DisponibiliteDto dto, String email) {
+        // Sans date ni jour, la disponibilité ne correspondrait jamais à aucun créneau
+        if (dto.getDateD() == null && (dto.getJourSemaine() == null || dto.getJourSemaine().isBlank())) {
+            throw new IllegalArgumentException("Indiquez une date ou un jour de la semaine.");
+        }
         // Les deux heures sont obligatoires
         if (dto.getHeureDebut() == null || dto.getHeureFin() == null) {
             throw new IllegalArgumentException("L'heure de début et l'heure de fin sont obligatoires.");
@@ -116,12 +131,22 @@ public class DisponibiliteService {
         }
 
         // Le patient doit exister et être abonné Santé+
-        Utilisateur patient = utilisateurRepository.findById(dto.getCodePatient())
-                .orElseThrow(() -> new IllegalArgumentException("Patient introuvable."));
+        Utilisateur patient = patient(email);
         if (!Abonnement.SANTE_PLUS.correspond(patient.getAbonement())) {
             throw new IllegalArgumentException("Cette fonctionnalité est réservée aux patients Santé+.");
         }
         return patient;
+    }
+
+    // Le patient connecté, retrouvé par son e-mail
+    private Utilisateur patient(String email) {
+        return utilisateurRepository.findByAdressemailIgnoreCase(email)
+                .orElseThrow(() -> new IllegalArgumentException("Patient introuvable."));
+    }
+
+    // Vrai si la disponibilité appartient à ce patient (comparaison des codes, sans charger le patient lié)
+    private boolean appartient(Disponibilitepatient dispo, Utilisateur patient) {
+        return dispo.getCode1() != null && patient.getId().equals(dispo.getCode1().getId());
     }
 
     // Copie les champs saisis dans l'entité
@@ -133,12 +158,17 @@ public class DisponibiliteService {
     }
 
     /**
-     * Supprime la disponibilité qui a ce code. Si elle n'existe pas, on ne fait rien.
+     * Supprime la disponibilité qui a ce code, si elle appartient au patient connecté.
+     * Si elle n'existe pas ou appartient à un autre patient, on ne fait rien.
      *
-     * @param code identifiant de la disponibilité
+     * @param code  identifiant de la disponibilité
+     * @param email e-mail du patient connecté
      */
-    public void supprimer(Integer code) {
-        disponibiliteRepository.deleteById(code);
+    public void supprimer(Integer code, String email) {
+        Utilisateur patient = patient(email);
+        disponibiliteRepository.findById(code)
+                .filter(d -> appartient(d, patient))
+                .ifPresent(disponibiliteRepository::delete);
     }
 
     // Code de la prochaine disponibilité : plus grand code existant + 1 (1 si la table est vide).
@@ -190,9 +220,6 @@ public class DisponibiliteService {
         dto.setJourSemaine(dispo.getJoursemaine());
         dto.setHeureDebut(dispo.getHeuredebut());
         dto.setHeureFin(dispo.getHeurefin());
-        if (dispo.getCode1() != null) {
-            dto.setCodePatient(dispo.getCode1().getId());
-        }
         return dto;
 
     }

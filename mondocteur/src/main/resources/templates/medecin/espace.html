@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<!-- Espace médecin (EspaceController, GET /medecin). Réservé au rôle MEDECIN. -->
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Mon espace médecin - DoctoPasLibre</title>
+    <link rel="stylesheet" th:href="@{/css/disponibilites.css}">
+</head>
+<body>
+
+<main class="conteneur">
+    <p><a th:href="@{/}">← Accueil</a></p>
+    <h1>Mon espace médecin</h1>
+    <p class="intro" th:text="${emailConnecte}">medecin@exemple.fr</p>
+
+    <section class="carte">
+        <p class="vide">Les fonctionnalités médecin arrivent bientôt.</p>
+    </section>
+
+    <form th:action="@{/deconnexion}" method="post">
+        <button type="submit" class="bouton bouton-annuler">Se déconnecter</button>
+    </form>
+</main>
+
+</body>
+</html>

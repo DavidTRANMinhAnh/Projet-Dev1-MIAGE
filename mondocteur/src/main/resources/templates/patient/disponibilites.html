@@ -10,7 +10,7 @@
 
     Champs d'un DisponibiliteDto :
       code (Integer), dateD (LocalDate), jourSemaine (String), heureDebut (LocalTime),
-      heureFin (LocalTime), codePatient (Integer)
+      heureFin (LocalTime). Le patient est celui qui est connecté.
 -->
 <html lang="fr" xmlns:th="http://www.thymeleaf.org">
 <head>
@@ -24,6 +24,7 @@
 
 <main class="conteneur">
 
+    <p><a th:href="@{/patient}">← Mon espace</a></p>
     <h1>Mes disponibilités</h1>
     <p class="intro">Indiquez les créneaux pendant lesquels vous êtes disponible pour un rendez-vous.</p>
 
@@ -44,15 +45,6 @@
 
             <!-- Code de la disponibilité : vide pour un ajout, rempli pour une modification -->
             <input type="hidden" th:field="*{code}">
-
-            <div class="ligne">
-                <!-- Code du patient : temporaire, en attendant la connexion (il viendra alors de la session) -->
-                <div class="champ">
-                    <label for="codePatient">Code patient</label>
-                    <input type="number" min="1" th:field="*{codePatient}">
-                    <span class="erreur-champ" th:if="${#fields.hasErrors('codePatient')}" th:errors="*{codePatient}"></span>
-                </div>
-            </div>
 
             <div class="ligne">
                 <!-- Date précise du créneau -->

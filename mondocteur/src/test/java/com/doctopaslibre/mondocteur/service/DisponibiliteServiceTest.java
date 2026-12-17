@@ -40,6 +40,9 @@ class DisponibiliteServiceTest {
     // Le lundi 14 décembre 2026, utilisé pour les tests de contient
     private static final LocalDate LUNDI = LocalDate.of(2026, 12, 14);
 
+    // E-mail du patient connecté (patient 1)
+    private static final String EMAIL = "p1@test.fr";
+
     @Mock
     private DisponibilitepatientRepository disponibiliteRepository;
 
@@ -57,14 +60,19 @@ class DisponibiliteServiceTest {
     private Utilisateur patient(Integer code, String abonnement) {
         Utilisateur u = new Utilisateur();
         u.setId(code);
+        u.setAdressemail("p" + code + "@test.fr");
         u.setAbonement(abonnement);
         return u;
     }
 
-    // Crée une disponibilité saisie dans le formulaire par le patient 1
+    // Le patient connecté (EMAIL) est ce compte
+    private void connecte(Utilisateur u) {
+        when(utilisateurRepository.findByAdressemailIgnoreCase(EMAIL)).thenReturn(Optional.of(u));
+    }
+
+    // Crée une disponibilité saisie dans le formulaire
     private DisponibiliteDto creer(String debut, String fin) {
         DisponibiliteDto dto = new DisponibiliteDto();
-        dto.setCodePatient(1);
         dto.setJourSemaine("Lundi");
         dto.setHeureDebut(LocalTime.parse(debut));
         dto.setHeureFin(LocalTime.parse(fin));
@@ -86,13 +94,13 @@ class DisponibiliteServiceTest {
     @Test
     void enregistrerUneDisponibiliteValidePourUnPatientSantePlus() {
         Utilisateur p1 = patient(1, "SANTE_PLUS");
-        when(utilisateurRepository.findById(1)).thenReturn(Optional.of(p1));
+        connecte(p1);
         // La plus grande disponibilité existante a le code 41
         Disponibilitepatient derniere = dispoLundiMatin();
         derniere.setId(41);
         when(disponibiliteRepository.findTopByOrderByIdDesc()).thenReturn(Optional.of(derniere));
 
-        service.definirDisponibilites(creer("09:00", "12:00"));
+        service.definirDisponibilites(creer("09:00", "12:00"), EMAIL);
 
         ArgumentCaptor<Disponibilitepatient> capture = ArgumentCaptor.forClass(Disponibilitepatient.class);
         verify(disponibiliteRepository).save(capture.capture());
@@ -106,35 +114,44 @@ class DisponibiliteServiceTest {
 
     @Test
     void refuserUnPatientNonSantePlus() {
-        when(utilisateurRepository.findById(1)).thenReturn(Optional.of(patient(1, "STANDARD")));
+        connecte(patient(1, "STANDARD"));
 
-        assertThrows(IllegalArgumentException.class, () -> service.definirDisponibilites(creer("09:00", "12:00")));
+        assertThrows(IllegalArgumentException.class, () -> service.definirDisponibilites(creer("09:00", "12:00"), EMAIL));
         verify(disponibiliteRepository, never()).save(any());
     }
 
     @Test
     void refuserUnPatientInexistant() {
-        when(utilisateurRepository.findById(1)).thenReturn(Optional.empty());
+        when(utilisateurRepository.findByAdressemailIgnoreCase(EMAIL)).thenReturn(Optional.empty());
 
-        assertThrows(IllegalArgumentException.class, () -> service.definirDisponibilites(creer("09:00", "12:00")));
+        assertThrows(IllegalArgumentException.class, () -> service.definirDisponibilites(creer("09:00", "12:00"), EMAIL));
         verify(disponibiliteRepository, never()).save(any());
     }
 
     @Test
     void refuserHeureFinAvantHeureDebut() {
-        assertThrows(IllegalArgumentException.class, () -> service.definirDisponibilites(creer("14:00", "10:00")));
+        assertThrows(IllegalArgumentException.class, () -> service.definirDisponibilites(creer("14:00", "10:00"), EMAIL));
         verify(disponibiliteRepository, never()).save(any());
     }
 
     @Test
     void refuserHeureFinEgaleHeureDebut() {
-        assertThrows(IllegalArgumentException.class, () -> service.definirDisponibilites(creer("10:00", "10:00")));
+        assertThrows(IllegalArgumentException.class, () -> service.definirDisponibilites(creer("10:00", "10:00"), EMAIL));
+        verify(disponibiliteRepository, never()).save(any());
+    }
+
+    @Test
+    void refuserUneDisponibiliteSansDateNiJour() {
+        DisponibiliteDto dto = creer("09:00", "12:00");
+        dto.setJourSemaine("");
+
+        assertThrows(IllegalArgumentException.class, () -> service.definirDisponibilites(dto, EMAIL));
         verify(disponibiliteRepository, never()).save(any());
     }
 
     // ----- modifier / trouver -----
 
-    // Formulaire de modification de la disponibilité "D1" par le patient 1
+    // Formulaire de modification de la disponibilité 10
     private DisponibiliteDto modification(String debut, String fin) {
         DisponibiliteDto dto = creer(debut, fin);
         dto.setCode(10);
@@ -147,10 +164,10 @@ class DisponibiliteServiceTest {
         Utilisateur p1 = patient(1, "SANTE_PLUS");
         Disponibilitepatient existante = dispoLundiMatin();
         existante.setCode1(p1);
-        when(utilisateurRepository.findById(1)).thenReturn(Optional.of(p1));
+        connecte(p1);
         when(disponibiliteRepository.findById(10)).thenReturn(Optional.of(existante));
 
-        service.modifier(modification("14:00", "18:00"));
+        service.modifier(modification("14:00", "18:00"), EMAIL);
 
         ArgumentCaptor<Disponibilitepatient> capture = ArgumentCaptor.forClass(Disponibilitepatient.class);
         verify(disponibiliteRepository).save(capture.capture());
@@ -164,10 +181,10 @@ class DisponibiliteServiceTest {
 
     @Test
     void refuserLaModificationDUneDisponibiliteInexistante() {
-        when(utilisateurRepository.findById(1)).thenReturn(Optional.of(patient(1, "SANTE_PLUS")));
+        connecte(patient(1, "SANTE_PLUS"));
         when(disponibiliteRepository.findById(10)).thenReturn(Optional.empty());
 
-        assertThrows(IllegalArgumentException.class, () -> service.modifier(modification("14:00", "18:00")));
+        assertThrows(IllegalArgumentException.class, () -> service.modifier(modification("14:00", "18:00"), EMAIL));
         verify(disponibiliteRepository, never()).save(any());
     }
 
@@ -175,26 +192,28 @@ class DisponibiliteServiceTest {
     void refuserLaModificationDeLaDisponibiliteDUnAutrePatient() {
         Disponibilitepatient deP2 = dispoLundiMatin();
         deP2.setCode1(patient(2, "SANTE_PLUS"));
-        when(utilisateurRepository.findById(1)).thenReturn(Optional.of(patient(1, "SANTE_PLUS")));
+        connecte(patient(1, "SANTE_PLUS"));
         when(disponibiliteRepository.findById(10)).thenReturn(Optional.of(deP2));
 
-        assertThrows(IllegalArgumentException.class, () -> service.modifier(modification("14:00", "18:00")));
+        assertThrows(IllegalArgumentException.class, () -> service.modifier(modification("14:00", "18:00"), EMAIL));
         verify(disponibiliteRepository, never()).save(any());
     }
 
     @Test
     void refuserUneModificationAvecDesHeuresIncoherentes() {
-        assertThrows(IllegalArgumentException.class, () -> service.modifier(modification("18:00", "14:00")));
+        assertThrows(IllegalArgumentException.class, () -> service.modifier(modification("18:00", "14:00"), EMAIL));
         verify(disponibiliteRepository, never()).save(any());
     }
 
     @Test
     void trouverRenvoieLeDtoPrerempli() {
+        Utilisateur p1 = patient(1, "SANTE_PLUS");
         Disponibilitepatient dispo = dispoLundiMatin();
-        dispo.setCode1(patient(1, "SANTE_PLUS"));
+        dispo.setCode1(p1);
+        connecte(p1);
         when(disponibiliteRepository.findById(10)).thenReturn(Optional.of(dispo));
 
-        DisponibiliteDto dto = service.trouver(10);
+        DisponibiliteDto dto = service.trouver(10, EMAIL);
 
         assertEquals(10, dto.getCode());
         assertEquals("Lundi", dto.getJourSemaine());
@@ -203,16 +222,27 @@ class DisponibiliteServiceTest {
 
     @Test
     void trouverUnCodeInconnuLeveUneErreur() {
+        connecte(patient(1, "SANTE_PLUS"));
         when(disponibiliteRepository.findById(99)).thenReturn(Optional.empty());
-        assertThrows(IllegalArgumentException.class, () -> service.trouver(99));
+        assertThrows(IllegalArgumentException.class, () -> service.trouver(99, EMAIL));
+    }
+
+    @Test
+    void trouverLaDisponibiliteDUnAutrePatientLeveUneErreur() {
+        Disponibilitepatient deP2 = dispoLundiMatin();
+        deP2.setCode1(patient(2, "SANTE_PLUS"));
+        connecte(patient(1, "SANTE_PLUS"));
+        when(disponibiliteRepository.findById(10)).thenReturn(Optional.of(deP2));
+
+        assertThrows(IllegalArgumentException.class, () -> service.trouver(10, EMAIL));
     }
 
     @Test
     void premiereDisponibiliteAvecLeCode1QuandLaTableEstVide() {
-        when(utilisateurRepository.findById(1)).thenReturn(Optional.of(patient(1, "SANTE_PLUS")));
+        connecte(patient(1, "SANTE_PLUS"));
         when(disponibiliteRepository.findTopByOrderByIdDesc()).thenReturn(Optional.empty());
 
-        service.definirDisponibilites(creer("09:00", "12:00"));
+        service.definirDisponibilites(creer("09:00", "12:00"), EMAIL);
 
         ArgumentCaptor<Disponibilitepatient> capture = ArgumentCaptor.forClass(Disponibilitepatient.class);
         verify(disponibiliteRepository).save(capture.capture());
@@ -222,22 +252,42 @@ class DisponibiliteServiceTest {
     // ----- lister / supprimer -----
 
     @Test
-    void listerConvertitLesEntitesEnDto() {
+    void listerRenvoieLesDisponibilitesDuPatientConnecte() {
+        Utilisateur p1 = patient(1, "SANTE_PLUS");
         Disponibilitepatient dispo = dispoLundiMatin();
-        dispo.setCode1(patient(1, "SANTE_PLUS"));
-        when(disponibiliteRepository.findAll()).thenReturn(List.of(dispo));
+        dispo.setCode1(p1);
+        connecte(p1);
+        when(disponibiliteRepository.findByCode1(p1)).thenReturn(List.of(dispo));
 
-        List<DisponibiliteDto> liste = service.lister();
+        List<DisponibiliteDto> liste = service.lister(EMAIL);
 
         assertEquals(1, liste.size());
         assertEquals(10, liste.get(0).getCode());
-        assertEquals(1, liste.get(0).getCodePatient());
     }
 
     @Test
-    void supprimerParCode() {
-        service.supprimer(10);
-        verify(disponibiliteRepository).deleteById(10);
+    void supprimerSaPropreDisponibilite() {
+        Utilisateur p1 = patient(1, "SANTE_PLUS");
+        Disponibilitepatient dispo = dispoLundiMatin();
+        dispo.setCode1(p1);
+        connecte(p1);
+        when(disponibiliteRepository.findById(10)).thenReturn(Optional.of(dispo));
+
+        service.supprimer(10, EMAIL);
+
+        verify(disponibiliteRepository).delete(dispo);
+    }
+
+    @Test
+    void neSupprimePasLaDisponibiliteDUnAutrePatient() {
+        Disponibilitepatient deP2 = dispoLundiMatin();
+        deP2.setCode1(patient(2, "SANTE_PLUS"));
+        connecte(patient(1, "SANTE_PLUS"));
+        when(disponibiliteRepository.findById(10)).thenReturn(Optional.of(deP2));
+
+        service.supprimer(10, EMAIL);
+
+        verify(disponibiliteRepository, never()).delete(any());
     }
 
     // ----- contient -----

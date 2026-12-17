@@ -12,6 +12,7 @@ import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.authentication.AuthenticationSuccessHandler;
 import org.springframework.security.web.authentication.SavedRequestAwareAuthenticationSuccessHandler;
 
+import com.doctopaslibre.mondocteur.controller.UtilisateurConnecteAdvice;
 import com.doctopaslibre.mondocteur.model.Role;
 import com.doctopaslibre.mondocteur.repository.UtilisateurRepository;
 
@@ -20,7 +21,9 @@ import com.doctopaslibre.mondocteur.repository.UtilisateurRepository;
  * Sécurité de l'application.
  *
  *  - /admin/** : réservé aux comptes dont le rôle est ADMINISTRATEUR.
+ *  - /patient/**, /medecin/**, /moderateur/**, /laboratoire/** : chaque espace est réservé à son rôle.
  *  - Tout le reste reste ouvert pour l'instant (les autres pages n'ont pas encore de contrôle d'accès).
+ *  - CSRF actif : Thymeleaf ajoute le jeton caché dans chaque formulaire th:action.
  *  - Connexion par e-mail + mot de passe sur /connexion, déconnexion sur /deconnexion.
  */
 @Configuration
@@ -30,6 +33,10 @@ public class SecurityConfig {
     SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
         http.authorizeHttpRequests(auth -> auth
                     .requestMatchers("/admin/**").hasRole(Role.ADMINISTRATEUR.name())
+                    .requestMatchers("/patient/**").hasRole(Role.PATIENT.name())
+                    .requestMatchers("/medecin/**").hasRole(Role.MEDECIN.name())
+                    .requestMatchers("/moderateur/**").hasRole(Role.MODERATEUR.name())
+                    .requestMatchers("/laboratoire/**").hasRole(Role.LABORATOIRE.name())
                     .anyRequest().permitAll())
             .formLogin(form -> form
                     .loginPage("/connexion")            // notre page (ConnexionController)
@@ -41,8 +48,7 @@ public class SecurityConfig {
                     .permitAll())
             .logout(logout -> logout
                     .logoutUrl("/deconnexion")
-                    .logoutSuccessUrl("/?deconnecte"))
-            .csrf(csrf -> csrf.disable());
+                    .logoutSuccessUrl("/?deconnecte"));
         return http.build();
     }
 
@@ -56,9 +62,7 @@ public class SecurityConfig {
         parDefaut.setDefaultTargetUrl("/");
 
         return (requete, reponse, authentification) -> {
-            boolean estAdmin = authentification.getAuthorities().stream()
-                    .anyMatch(a -> ("ROLE_" + Role.ADMINISTRATEUR.name()).equals(a.getAuthority()));
-            if (estAdmin) {
+            if (UtilisateurConnecteAdvice.estAdmin(authentification)) {
                 reponse.sendRedirect(requete.getContextPath() + "/admin/utilisateurs");
             } else {
                 parDefaut.onAuthenticationSuccess(requete, reponse, authentification);

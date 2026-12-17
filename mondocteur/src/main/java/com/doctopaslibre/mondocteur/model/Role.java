@@ -11,10 +11,5 @@ public enum Role {
     MEDECIN,
     MODERATEUR,
     LABORATOIRE,
-    ADMINISTRATEUR;
-
-    /** Vrai si le texte stocké en base correspond à ce rôle. */
-    public boolean correspond(String valeurEnBase) {
-        return name().equals(valeurEnBase);
-    }
+    ADMINISTRATEUR
 }

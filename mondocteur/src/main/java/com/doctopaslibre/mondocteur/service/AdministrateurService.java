@@ -47,7 +47,8 @@ public class AdministrateurService {
      * @return le compte créé
      * @throws IllegalArgumentException si l'e-mail est invalide ou déjà pris, ou si le mot de passe est trop faible
      */
-    public Utilisateur creerAdministrateur(String email, String motDePasse) {
+    // shortcut: synchronized protège "plus grand code + 1" sur un seul serveur, passer à une colonne identity si l'appli tourne sur plusieurs instances
+    public synchronized Utilisateur creerAdministrateur(String email, String motDePasse) {
         String adresse = normaliserEmail(email);
         if (!emailValide(adresse)) {
             throw new IllegalArgumentException("Adresse e-mail invalide.");
@@ -133,7 +134,8 @@ public class AdministrateurService {
 
     // Même vérification que ServiceInscription.emailValide (Hiba)
     static boolean emailValide(String email) {
-        if (email == null) {
+        // 50 = taille de la colonne utilisateur.adressemail
+        if (email == null || email.length() > 50) {
             return false;
         }
         int arobase = email.indexOf('@');
