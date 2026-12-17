@@ -158,6 +158,60 @@ class AdministrateurSecuriteTest {
            .andExpect(unauthenticated());
     }
 
+    private void enregistrer(Integer code, String email, String role, String prenom, String nom) {
+        Utilisateur u = new Utilisateur();
+        u.setId(code);
+        u.setAdressemail(email);
+        u.setRole(role);
+        u.setPrenom(prenom);
+        u.setNom(nom);
+        utilisateurRepository.save(u);
+    }
+
+    @Test
+    @Transactional
+    @WithMockUser(username = "camille@test.fr", roles = "PATIENT")
+    void lEnteteAfficheLePrenomEtLeNom() throws Exception {
+        enregistrer(600, "camille@test.fr", "PATIENT", "Camille", "Durand");
+        mvc.perform(get("/"))
+           .andExpect(content().string(containsString("Camille Durand")))
+           .andExpect(content().string(containsString("appelez le")));
+    }
+
+    @Test
+    @Transactional
+    @WithMockUser(username = "medecin@test.fr", roles = "MEDECIN")
+    void unMedecinVoitSonAgenda() throws Exception {
+        enregistrer(601, "medecin@test.fr", "MEDECIN", null, null);
+        mvc.perform(get("/medecin/agenda"))
+           .andExpect(status().isOk())
+           .andExpect(content().string(containsString("Mes vacances")));
+    }
+
+    @Test
+    @WithMockUser(roles = "PATIENT")
+    void unPatientNAccedePasALAgendaMedecin() throws Exception {
+        mvc.perform(get("/medecin/agenda")).andExpect(status().isForbidden());
+    }
+
+    @Test
+    @Transactional
+    @WithMockUser(username = "admin@test.fr", roles = "ADMINISTRATEUR")
+    void unAdministrateurModifieLesInformationsDUnCompte() throws Exception {
+        enregistrer(602, "ancien@test.fr", "PATIENT", null, null);
+        mvc.perform(get("/admin/utilisateurs/602/modifier")).andExpect(status().isOk());
+        mvc.perform(post("/admin/utilisateurs/602/modifier").with(csrf())
+                        .param("prenom", "Léa").param("nom", "Martin")
+                        .param("adressemail", "nouveau@test.fr").param("abonement", "SANTE_PLUS")
+                        .param("role", "ADMINISTRATEUR")) // doit être ignoré
+           .andExpect(redirectedUrl("/admin/utilisateurs"));
+
+        Utilisateur modifie = utilisateurRepository.findById(602).orElseThrow();
+        org.junit.jupiter.api.Assertions.assertEquals("Martin", modifie.getNom());
+        org.junit.jupiter.api.Assertions.assertEquals("nouveau@test.fr", modifie.getAdressemail());
+        org.junit.jupiter.api.Assertions.assertEquals("PATIENT", modifie.getRole());
+    }
+
     @Test
     @Transactional
     void unPatientConnecteRevientALAccueil() throws Exception {

@@ -9,16 +9,24 @@ import org.springframework.web.bind.annotation.ControllerAdvice;
 import org.springframework.web.bind.annotation.ModelAttribute;
 
 import com.doctopaslibre.mondocteur.model.Role;
+import com.doctopaslibre.mondocteur.repository.UtilisateurRepository;
 
 /**
  * Ajoute à toutes les pages des informations sur l'utilisateur connecté :
  *  - emailConnecte : son e-mail, ou null si personne n'est connecté ;
+ *  - nomConnecte   : "Prénom Nom" (e-mail si non renseignés), affiché dans l'en-tête ;
  *  - estAdmin      : vrai si son rôle est ADMINISTRATEUR ;
  *  - espaceConnecte : adresse de son espace (/patient, /medecin, /moderateur, /laboratoire, /admin).
  * Les pages Thymeleaf s'en servent pour afficher "Se connecter" ou "Se déconnecter".
  */
 @ControllerAdvice
 public class UtilisateurConnecteAdvice {
+
+    private final UtilisateurRepository utilisateurRepository;
+
+    public UtilisateurConnecteAdvice(UtilisateurRepository utilisateurRepository) {
+        this.utilisateurRepository = utilisateurRepository;
+    }
 
     /** Vrai si quelqu'un est réellement connecté (pas un visiteur anonyme). */
     public static boolean estConnecte(Authentication authentification) {
@@ -36,6 +44,20 @@ public class UtilisateurConnecteAdvice {
     @ModelAttribute("emailConnecte")
     public String emailConnecte(Authentication authentification) {
         return estConnecte(authentification) ? authentification.getName() : null;
+    }
+
+    /** "Prénom Nom" de l'utilisateur connecté, ou son e-mail si les deux sont vides. */
+    @ModelAttribute("nomConnecte")
+    public String nomConnecte(Authentication authentification) {
+        if (!estConnecte(authentification)) {
+            return null;
+        }
+        String email = authentification.getName();
+        return utilisateurRepository.findByAdressemailIgnoreCase(email)
+                .map(u -> ((u.getPrenom() == null ? "" : u.getPrenom()) + " "
+                        + (u.getNom() == null ? "" : u.getNom())).trim())
+                .filter(nom -> !nom.isEmpty())
+                .orElse(email);
     }
 
     @ModelAttribute("estAdmin")

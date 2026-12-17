@@ -1,5 +1,6 @@
 package com.doctopaslibre.mondocteur.service;
 
+import java.util.Arrays;
 import java.util.List;
 import java.util.Locale;
 
@@ -9,6 +10,7 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
 import com.doctopaslibre.mondocteur.entity.Utilisateur;
+import com.doctopaslibre.mondocteur.model.Abonnement;
 import com.doctopaslibre.mondocteur.model.Role;
 import com.doctopaslibre.mondocteur.repository.UtilisateurRepository;
 
@@ -110,7 +112,53 @@ public class AdministrateurService {
         }
     }
 
-    private Utilisateur trouver(Integer code) {
+    /**
+     * Modifie les informations d'un compte (pas le rôle ni le mot de passe).
+     * Seuls les champs ci-dessous sont recopiés depuis "saisie" : un champ role ou mdp
+     * glissé dans le formulaire est ignoré.
+     *
+     * @throws IllegalArgumentException si l'e-mail est invalide ou pris par un autre compte,
+     *                                  si un champ dépasse 50 caractères ou si l'abonnement est inconnu
+     */
+    public void modifierInformations(Integer code, Utilisateur saisie, String emailAdmin) {
+        Utilisateur utilisateur = trouver(code);
+        String adresse = normaliserEmail(saisie.getAdressemail());
+        if (!emailValide(adresse)) {
+            throw new IllegalArgumentException("Adresse e-mail invalide.");
+        }
+        // La session reste liée à l'ancien e-mail : l'admin connecté ne change pas le sien ici
+        if (estLeMeme(utilisateur, emailAdmin) && !adresse.equalsIgnoreCase(emailAdmin)) {
+            throw new IllegalArgumentException("Vous ne pouvez pas changer votre propre adresse e-mail.");
+        }
+        utilisateurRepository.findByAdressemailIgnoreCase(adresse)
+                .filter(autre -> !autre.getId().equals(utilisateur.getId()))
+                .ifPresent(autre -> {
+                    throw new IllegalArgumentException("Un autre compte utilise déjà cette adresse e-mail.");
+                });
+        String abonnement = texte(saisie.getAbonement());
+        if (abonnement != null && Arrays.stream(Abonnement.values()).noneMatch(a -> a.correspond(abonnement))) {
+            throw new IllegalArgumentException("Abonnement inconnu.");
+        }
+
+        // Tout est vérifié avant de toucher au compte
+        String nom = texte(saisie.getNom());
+        String prenom = texte(saisie.getPrenom());
+        String mutuelle = texte(saisie.getMutuelle());
+        String numeropps = texte(saisie.getNumeropps());
+        String numerocq = texte(saisie.getNumerocq());
+
+        utilisateur.setAdressemail(adresse);
+        utilisateur.setNom(nom);
+        utilisateur.setPrenom(prenom);
+        utilisateur.setAbonement(abonnement);
+        utilisateur.setMutuelle(mutuelle);
+        utilisateur.setNumeropps(numeropps);
+        utilisateur.setNumerocq(numerocq);
+        utilisateurRepository.save(utilisateur);
+    }
+
+    /** Compte à afficher dans le formulaire de modification. */
+    public Utilisateur trouver(Integer code) {
         return utilisateurRepository.findById(code)
                 .orElseThrow(() -> new IllegalArgumentException("Compte introuvable."));
     }
@@ -121,6 +169,18 @@ public class AdministrateurService {
         return utilisateurRepository.findTopByOrderByIdDesc()
                 .map(u -> u.getId() + 1)
                 .orElse(1);
+    }
+
+    // Texte saisi sans espaces autour, null si vide ; refusé au-delà de 50 (taille des colonnes)
+    private static String texte(String valeur) {
+        if (valeur == null || valeur.isBlank()) {
+            return null;
+        }
+        String propre = valeur.trim();
+        if (propre.length() > 50) {
+            throw new IllegalArgumentException("Chaque champ est limité à 50 caractères.");
+        }
+        return propre;
     }
 
     private boolean estLeMeme(Utilisateur utilisateur, String email) {

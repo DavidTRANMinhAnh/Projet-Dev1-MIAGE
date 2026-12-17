@@ -5,12 +5,15 @@ import java.security.Principal;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
+import com.doctopaslibre.mondocteur.entity.Utilisateur;
+import com.doctopaslibre.mondocteur.model.Abonnement;
 import com.doctopaslibre.mondocteur.model.Role;
 import com.doctopaslibre.mondocteur.service.AdministrateurService;
 
@@ -51,6 +54,36 @@ public class AdministrateurController {
         } catch (IllegalArgumentException e) {
             redirection.addFlashAttribute("erreur", e.getMessage());
         }
+        return REDIRECTION;
+    }
+
+    /** GET /admin/utilisateurs/{code}/modifier : formulaire des informations d'un compte. */
+    @GetMapping("/utilisateurs/{code}/modifier")
+    public String formulaireModification(@PathVariable Integer code, Model model, RedirectAttributes redirection) {
+        try {
+            model.addAttribute("compte", administrateurService.trouver(code));
+        } catch (IllegalArgumentException e) {
+            redirection.addFlashAttribute("erreur", e.getMessage());
+            return REDIRECTION;
+        }
+        model.addAttribute("abonnements", Abonnement.values());
+        return "admin/utilisateur";
+    }
+
+    /** POST /admin/utilisateurs/{code}/modifier : enregistre les informations (pas le rôle ni le mot de passe). */
+    @PostMapping("/utilisateurs/{code}/modifier")
+    public String modifier(@PathVariable Integer code, @ModelAttribute("compte") Utilisateur saisie,
+                           Model model, Principal principal, RedirectAttributes redirection) {
+        try {
+            administrateurService.modifierInformations(code, saisie, principal.getName());
+        } catch (IllegalArgumentException e) {
+            // On réaffiche le formulaire avec ce qui a été saisi
+            saisie.setId(code);
+            model.addAttribute("abonnements", Abonnement.values());
+            model.addAttribute("erreur", e.getMessage());
+            return "admin/utilisateur";
+        }
+        redirection.addFlashAttribute("succes", "Informations du compte mises à jour.");
         return REDIRECTION;
     }
 

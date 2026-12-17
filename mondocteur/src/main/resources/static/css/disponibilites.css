@@ -180,3 +180,12 @@ a.bouton {
     color: var(--gris);
     font-style: italic;
 }
+
+/* Message de confirmation après une action */
+.succes {
+    background: #e6f6f2;
+    color: #0d4f47;
+    padding: 12px 16px;
+    border-radius: 4px;
+    margin-bottom: 20px;
+}

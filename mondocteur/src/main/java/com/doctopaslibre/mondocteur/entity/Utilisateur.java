@@ -49,6 +49,30 @@ public class Utilisateur {
     @Column(name = "role", length = 50)
     private String role;
 
+    @Size(max = 50)
+    @Column(name = "nom", length = 50)
+    private String nom;
+
+    @Size(max = 50)
+    @Column(name = "prenom", length = 50)
+    private String prenom;
+
+    public String getNom() {
+        return nom;
+    }
+
+    public void setNom(String nom) {
+        this.nom = nom;
+    }
+
+    public String getPrenom() {
+        return prenom;
+    }
+
+    public void setPrenom(String prenom) {
+        this.prenom = prenom;
+    }
+
     public Integer getId() {
         return id;
     }

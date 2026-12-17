@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<!--
+    Modification des informations d'un compte (AdministrateurController,
+    GET/POST /admin/utilisateurs/{code}/modifier). Réservée au rôle ADMINISTRATEUR.
+
+    Données : compte (Utilisateur), abonnements (Abonnement[]), erreur (facultatif).
+    Le rôle se change dans la liste des comptes ; le mot de passe n'est pas modifiable ici.
+-->
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Modifier un compte - DoctoPasLibre</title>
+    <link rel="icon" type="image/svg+xml" th:href="@{/img/logo.svg}">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap">
+    <link rel="stylesheet" th:href="@{/css/entete.css}">
+    <link rel="stylesheet" th:href="@{/css/disponibilites.css}">
+</head>
+<body>
+<header th:replace="~{fragments/entete :: entete}"></header>
+
+<main class="conteneur">
+    <p><a th:href="@{/admin/utilisateurs}">← Comptes</a></p>
+    <h1>Modifier un compte</h1>
+    <p class="intro">Rôle : <strong th:text="${compte.role} ?: '-'">PATIENT</strong></p>
+
+    <div class="alerte" th:if="${erreur}" th:text="${erreur}">Message d'erreur</div>
+
+    <section class="carte">
+        <form th:action="@{/admin/utilisateurs/{code}/modifier(code=${compte.id})}" th:object="${compte}" method="post">
+            <div class="ligne">
+                <div class="champ">
+                    <label for="prenom">Prénom</label>
+                    <input type="text" id="prenom" th:field="*{prenom}" maxlength="50">
+                </div>
+                <div class="champ">
+                    <label for="nom">Nom</label>
+                    <input type="text" id="nom" th:field="*{nom}" maxlength="50">
+                </div>
+            </div>
+            <div class="ligne">
+                <div class="champ">
+                    <label for="adressemail">Adresse e-mail</label>
+                    <input type="email" id="adressemail" th:field="*{adressemail}" maxlength="50" required>
+                </div>
+                <div class="champ">
+                    <label for="abonement">Abonnement</label>
+                    <select id="abonement" th:field="*{abonement}">
+                        <option value="">Aucun</option>
+                        <option th:each="a : ${abonnements}" th:value="${a.name()}" th:text="${a.name()}">SANTE_PLUS</option>
+                    </select>
+                </div>
+            </div>
+            <div class="ligne">
+                <div class="champ">
+                    <label for="mutuelle">Mutuelle</label>
+                    <input type="text" id="mutuelle" th:field="*{mutuelle}" maxlength="50">
+                </div>
+                <div class="champ">
+                    <label for="numeropps">N° RPPS (médecin)</label>
+                    <input type="text" id="numeropps" th:field="*{numeropps}" maxlength="50">
+                </div>
+                <div class="champ">
+                    <label for="numerocq">N° CQ</label>
+                    <input type="text" id="numerocq" th:field="*{numerocq}" maxlength="50">
+                </div>
+            </div>
+            <button type="submit" class="bouton bouton-principal">Enregistrer</button>
+            <a class="bouton bouton-annuler" th:href="@{/admin/utilisateurs}">Annuler</a>
+        </form>
+    </section>
+</main>
+
+</body>
+</html>

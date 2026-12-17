@@ -15,36 +15,13 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap">
     <link rel="icon" type="image/svg+xml" th:href="@{/img/logo.svg}">
+    <link rel="stylesheet" th:href="@{/css/entete.css}">
     <link rel="stylesheet" th:href="@{/css/accueil.css}">
 </head>
 <body>
 
 <!-- ===================== En-tête ===================== -->
-<header class="entete">
-    <div class="conteneur">
-        <a class="logo" th:href="@{/}">
-            <img class="logo-icone" th:src="@{/img/logo.svg}" alt="">
-            <span>Docto<span class="pas">Pas</span>Libre</span>
-        </a>
-        <nav class="menu">
-            <a href="#etapes">Comment ça marche</a>
-            <a href="#offres">Patient+</a>
-            <a href="#offres">Espace professionnel</a>
-        </nav>
-        <!-- Visiteur : se connecter / s'inscrire -->
-        <div class="compte" th:if="${emailConnecte == null}">
-            <a class="btn btn-contour" th:href="@{/connexion}">Se connecter</a>
-            <a class="btn btn-plein" th:href="@{/inscription}">S'inscrire</a>
-        </div>
-        <!-- Connecté : e-mail, lien vers son espace selon son rôle, déconnexion (POST, voir SecurityConfig) -->
-        <form class="compte" th:unless="${emailConnecte == null}" th:action="@{/deconnexion}" method="post">
-            <span class="connecte" th:text="${emailConnecte}">patient@exemple.fr</span>
-            <a class="btn btn-contour" th:if="${espaceConnecte}" th:href="@{${espaceConnecte}}"
-               th:text="${estAdmin} ? 'Administration' : 'Mon espace'">Mon espace</a>
-            <button class="btn btn-plein" type="submit">Se déconnecter</button>
-        </form>
-    </div>
-</header>
+<header th:replace="~{fragments/entete :: entete}"></header>
 
 <main>
 
@@ -263,9 +240,7 @@
         <div class="pied-grille">
             <div>
                 <div class="logo-texte">Docto<span class="pas">Pas</span>Libre</div>
-                <p>La prise de rendez-vous médicaux en ligne, simple, française et respectueuse de vos données.</p>
-                <span class="urgence">En cas d'urgence, appelez le 15 ou le 112.</span>
-            </div>
+                <p>La prise de rendez-vous médicaux en ligne, simple, française et respectueuse de vos données.</p>            </div>
             <div>
                 <h4>Patients</h4>
                 <ul>
