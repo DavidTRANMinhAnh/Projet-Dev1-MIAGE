@@ -26,13 +26,13 @@ public class Medecin extends Utilisateur
 	// DÉCISION SANS ACCORD : LE TYPE EST UN ENUM, COMME StatutVerification CHEZ HIBA. AVANT : RIEN (J'AVAIS D'ABORD UTILISÉ DES NUMÉROS 0, 1, 2).
 	public enum TypeAnnulation
 		{
-		AUCUNE,			// Pas de règle définie.
-		BLOCAGE,		// Le patient ne peut plus réserver en ligne avec ce médecin : il doit l'appeler.
-		SEANCE_DUE		// Le patient reçoit une facture par e-mail (aucun paiement sur la plateforme).
+		AUCUNE,			// Pas de règle choisie : rien ne se passe quand un patient annule.
+		BLOCAGE,		// Le patient qui annule trop tard ne peut plus réserver en ligne avec ce médecin : il doit l'appeler.
+		SEANCE_DUE		// Le patient qui annule trop tard reçoit une facture par e-mail (aucun paiement sur la plateforme).
 		}
 
-	private TypeAnnulation typeAnnulation = TypeAnnulation.AUCUNE;
-	private int delaiAnnulationHeures;			// Délai d'annulation, en heures avant le rendez-vous.
+	private TypeAnnulation typeAnnulation = TypeAnnulation.AUCUNE;		// La règle choisie par le médecin (au départ : AUCUNE).
+	private int delaiAnnulationHeures;			// Nombre d'heures avant le rendez-vous. Exemple : 24 = la règle s'applique si le patient annule à moins de 24 h.
 
 	/*----- Un compte médecin est toujours créé "en attente" -----*/
 	private StatutVerification statutVerification = StatutVerification.EN_ATTENTE;
