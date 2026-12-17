@@ -1,8 +1,11 @@
 package doctopaslibre.modele;
 
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.Date;
+import java.util.EnumSet;
 import java.util.List;
+import java.util.Set;
 
 
 /**
@@ -33,6 +36,18 @@ public class Medecin extends Utilisateur
 
 	private TypeAnnulation typeAnnulation = TypeAnnulation.AUCUNE;		// La règle choisie par le médecin (au départ : AUCUNE).
 	private int delaiAnnulationHeures;			// Nombre d'heures avant le rendez-vous. Exemple : 24 = la règle s'applique si le patient annule à moins de 24 h.
+
+	/*----- US.SP.CHIR.1 : le type de chirurgie -----*/
+	// DÉCISION SANS ACCORD : ON SUIT LA MÉTHODE DE US.M.3 : UN ENUM ÉCRIT DANS Medecin, PAS DE NOUVELLE CLASSE. AVANT : RIEN.
+	// DÉCISION SANS ACCORD : LES TYPES SONT UN CHOIX DANS Medecin ET NON DES CLASSES COMME ChirurgienCardiaque DE LA BRANCHE DE SYLVAIN. AVANT : RIEN DANS LE UML DE L'ÉQUIPE.
+	public enum TypeChirurgie
+		{
+		ORTHOPEDIQUE,	// Le médecin est référencé en chirurgie orthopédique.
+		CARDIAQUE		// Le médecin est référencé en chirurgie cardiaque.
+		}
+
+	// "ou les deux" : on garde un ensemble, donc 0, 1 ou 2 types. Vide = le médecin n'est pas référencé comme chirurgien.
+	private final Set<TypeChirurgie> typesChirurgie = EnumSet.noneOf(TypeChirurgie.class);
 
 	/*----- Un compte médecin est toujours créé "en attente" -----*/
 	private StatutVerification statutVerification = StatutVerification.EN_ATTENTE;
@@ -200,6 +215,53 @@ public class Medecin extends Utilisateur
 			+ "Vous avez annulé votre rendez-vous avec le Dr " + this.getNom() + " moins de " + this.delaiAnnulationHeures + " h avant l'heure prévue.\n"
 			+ "Selon la politique d'annulation de ce médecin, la séance est due : une facture est jointe à ce courrier.\n"
 			+ "Le paiement se fait en dehors de la plateforme.";
+		}
+
+	/*----- US.SP.CHIR.1 : type de chirurgie -----*/
+	// DÉCISION SANS ACCORD : ON NE VÉRIFIE PAS QUE LA SPÉCIALITÉ "CHIRURGIEN" EST ACTIVÉE, CAR Specialite EST ENCORE VIDE (US.M.1 / US.M.2). AVANT : RIEN.
+
+	/*----- Le médecin choisit son ou ses types (aucun, un ou les deux). Remplace le choix précédent. Les null sont ignorés. -----*/
+	public void definirTypesChirurgie (TypeChirurgie... types)
+		{
+		this.typesChirurgie.clear();
+
+		if (types == null)
+			return;
+
+		for (TypeChirurgie t : types)
+			if (t != null)
+				this.typesChirurgie.add(t);
+		}
+
+	/*----- Retourne les types choisis (copie en lecture seule) -----*/
+	public Set<TypeChirurgie> getTypesChirurgie ()
+		{
+		Set<TypeChirurgie> copie = EnumSet.noneOf(TypeChirurgie.class);
+		copie.addAll(this.typesChirurgie);
+
+		return Collections.unmodifiableSet(copie);
+		}
+
+	/*----- Le médecin est-il référencé dans ce type de chirurgie ? -----*/
+	public boolean estReferenceEn (TypeChirurgie type)
+		{
+		return type != null && this.typesChirurgie.contains(type);
+		}
+
+	/*----- Filtre pour la recherche (US.P.S.7) : ne garde que les médecins référencés dans ce type. type null : aucun résultat -----*/
+	// DÉCISION SANS ACCORD : CE FILTRE EST UNE MÉTHODE static DE Medecin, QUE LA RECHERCHE DE SYLVAIN (rechercherPraticien) POURRA APPELER. AVANT : RIEN.
+	public static List<Medecin> filtrerParTypeChirurgie (List<Medecin> medecins, TypeChirurgie type)
+		{
+		List<Medecin> resultat = new ArrayList<>();
+
+		if (medecins == null || type == null)
+			return resultat;
+
+		for (Medecin m : medecins)
+			if (m != null && m.estReferenceEn(type))
+				resultat.add(m);
+
+		return resultat;
 		}
 
 	/*----- US.M.4 : dépôt des diplômes -----*/
