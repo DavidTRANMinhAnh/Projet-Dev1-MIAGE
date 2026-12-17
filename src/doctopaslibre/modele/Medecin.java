@@ -19,9 +19,12 @@ public class Medecin extends Utilisateur
 	 */
 	private String numeroRPPS;		// Numéro RPPS (11 chiffres).
 	private String politique;		// Politique d'annulation (US.M.3), sous forme de texte : NON MODIFIÉ.
-	// DÉCISION SANS ACCORD : CHAMP AJOUTÉ À CÔTÉ DU TEXTE. AVANT : IL N'Y AVAIT QUE LE TEXTE "politique".
-	// ON GARDE LE TEXTE POUR NE RIEN CASSER CHEZ LES AUTRES (getPolitique() renvoie toujours un String).
-	private PolitiqueAnnulation regleAnnulation;		// La règle précise : un blocage avec un délai en heures.
+	// DÉCISION SANS ACCORD : DEUX CHAMPS AJOUTÉS À CÔTÉ DU TEXTE, DIRECTEMENT DANS Medecin (PAS DE NOUVELLE CLASSE).
+	// AVANT : IL N'Y AVAIT QUE LE TEXTE "politique". ON LE GARDE POUR NE RIEN CASSER CHEZ LES AUTRES (getPolitique() renvoie toujours un String).
+	public static final int BLOCAGE = 1;		// Le patient ne peut plus réserver en ligne avec ce médecin : il doit l'appeler.
+	public static final int SEANCE_DUE = 2;		// Le patient reçoit une facture par e-mail (aucun paiement sur la plateforme).
+	private int typeAnnulation;					// 0 = pas de règle, sinon BLOCAGE ou SEANCE_DUE.
+	private int delaiAnnulationHeures;			// Délai d'annulation, en heures avant le rendez-vous.
 
 	/*----- Un compte médecin est toujours créé "en attente" -----*/
 	private StatutVerification statutVerification = StatutVerification.EN_ATTENTE;
@@ -139,17 +142,51 @@ public class Medecin extends Utilisateur
 		}
 
 	/*----- US.M.3 -----*/
-	// US.M.3 : le médecin choisit sa règle (un blocage de la réservation en ligne) et son délai.
-	// DÉCISION SANS ACCORD : MÉTHODE AJOUTÉE (MÊME NOM, AUTRE PARAMÈTRE). AVANT : IL N'Y AVAIT QUE LA VERSION (String) CI-DESSOUS, VIDE.
-	// LA RÈGLE EST RANGÉE, ET LE TEXTE À AFFICHER AUX PATIENTS EST MIS À JOUR EN MÊME TEMPS ("politique affichée avant réservation").
-	public void definirPolitiqueAnnulation (PolitiqueAnnulation regle)
+	// US.M.3 : le médecin choisit sa règle (BLOCAGE ou SEANCE_DUE) et son délai d'annulation.
+	// DÉCISION SANS ACCORD : MÉTHODE AJOUTÉE (MÊME NOM, AUTRES PARAMÈTRES). AVANT : IL N'Y AVAIT QUE LA VERSION (String) CI-DESSOUS, VIDE.
+	// DÉCISION SANS ACCORD : UN TYPE INCONNU OU UN DÉLAI NÉGATIF EST IGNORÉ EN SILENCE (LA RÈGLE PRÉCÉDENTE RESTE). AVANT : RIEN.
+	// LE TEXTE À AFFICHER AUX PATIENTS EST MIS À JOUR EN MÊME TEMPS ("politique affichée avant réservation").
+	public void definirPolitiqueAnnulation (int type, int delaiHeures)
 		{
-		this.regleAnnulation = regle;
-		this.politique = (regle == null) ? null : regle.toString();
+		if ((type != BLOCAGE && type != SEANCE_DUE) || delaiHeures < 0)
+			return;
+
+		this.typeAnnulation = type;
+		this.delaiAnnulationHeures = delaiHeures;
+
+		if (type == BLOCAGE)
+			this.politique = "Blocage de la réservation en ligne si annulation moins de " + delaiHeures + " h avant le rendez-vous : il faudra appeler le médecin";
+		else
+			this.politique = "Séance due si annulation moins de " + delaiHeures + " h avant le rendez-vous : une facture sera envoyée par e-mail (aucun paiement sur la plateforme)";
 		}
 
-	public PolitiqueAnnulation getRegleAnnulation () { return this.regleAnnulation; }
+	public int getTypeAnnulation () { return this.typeAnnulation; }
+	public int getDelaiAnnulationHeures () { return this.delaiAnnulationHeures; }
 
+	// La règle s'applique-t-elle à une annulation faite "heuresAvantRdv" heures avant le rendez-vous ?
+	// DÉCISION SANS ACCORD : ELLE S'APPLIQUE SI L'ANNULATION EST STRICTEMENT PLUS TARDIVE QUE LE DÉLAI (<). AVANT : AUCUNE RÈGLE ÉCRITE.
+	// EXEMPLE : DÉLAI 24 H, ANNULATION À 24 H PILE = NON APPLIQUÉE. SANS RÈGLE DÉFINIE : JAMAIS APPLIQUÉE.
+	public boolean politiqueEstAppliquee (int heuresAvantRdv)
+		{
+		return this.typeAnnulation != 0 && heuresAvantRdv < this.delaiAnnulationHeures;
+		}
+
+	// Séance due : prépare le courrier (e-mail) qui déclenche l'envoi de la facture au patient.
+	// DÉCISION SANS ACCORD : MÉTHODE AJOUTÉE. ELLE RENVOIE LE TEXTE DU COURRIER, ELLE N'ENVOIE RIEN ELLE-MÊME
+	// (IL N'Y A PAS DE SERVICE D'E-MAIL DANS LE PROJET) : C'EST À LA TÂCHE QUI ANNULE (US.P.S.10) DE L'ENVOYER. AVANT : RIEN.
+	// Renvoie null si la règle est un blocage, si elle ne s'applique pas ou s'il n'y a pas de patient.
+	public String courrierFactureSeanceDue (Patient patient, int heuresAvantRdv)
+		{
+		if (patient == null || this.typeAnnulation != SEANCE_DUE || !this.politiqueEstAppliquee(heuresAvantRdv))
+			return null;
+
+		return "À : " + patient.getAdressemail() + "\n"
+			+ "Objet : Facture pour une séance annulée tardivement\n"
+			+ "Bonjour " + patient.getPrenom() + " " + patient.getNom() + ",\n"
+			+ "Vous avez annulé votre rendez-vous avec le Dr " + this.getNom() + " moins de " + this.delaiAnnulationHeures + " h avant l'heure prévue.\n"
+			+ "Selon la politique d'annulation de ce médecin, la séance est due : une facture est jointe à ce courrier.\n"
+			+ "Le paiement se fait en dehors de la plateforme.";
+		}
 
 	public void definirPolitiqueAnnulation (String politique)
 		{
