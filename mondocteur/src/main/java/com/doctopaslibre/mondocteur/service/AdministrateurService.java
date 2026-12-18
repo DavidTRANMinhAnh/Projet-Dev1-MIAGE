@@ -49,8 +49,17 @@ public class AdministrateurService {
      * @return le compte créé
      * @throws IllegalArgumentException si l'e-mail est invalide ou déjà pris, ou si le mot de passe est trop faible
      */
+    public Utilisateur creerAdministrateur(String email, String motDePasse) {
+        return creerCompte(email, motDePasse, Role.ADMINISTRATEUR, null, null, null);
+    }
+
+    /**
+     * Crée un compte avec ce rôle (administration ou inscription publique, voir InscriptionService).
+     * Mêmes contrôles d'e-mail et de mot de passe pour tous les comptes.
+     */
     // shortcut: synchronized protège "plus grand code + 1" sur un seul serveur, passer à une colonne identity si l'appli tourne sur plusieurs instances
-    public synchronized Utilisateur creerAdministrateur(String email, String motDePasse) {
+    public synchronized Utilisateur creerCompte(String email, String motDePasse, Role role,
+                                                String prenom, String nom, String numeroRpps) {
         String adresse = normaliserEmail(email);
         if (!emailValide(adresse)) {
             throw new IllegalArgumentException("Adresse e-mail invalide.");
@@ -62,13 +71,16 @@ public class AdministrateurService {
             throw new IllegalArgumentException(MESSAGE_MOT_DE_PASSE);
         }
 
-        Utilisateur admin = new Utilisateur();
+        Utilisateur compte = new Utilisateur();
         // "code" est un entier sans auto-incrément en base : plus grand code + 1
-        admin.setId(codeSuivant());
-        admin.setAdressemail(adresse);
-        admin.setMdp(passwordEncoder.encode(motDePasse));
-        admin.setRole(Role.ADMINISTRATEUR.name());
-        return utilisateurRepository.save(admin);
+        compte.setId(codeSuivant());
+        compte.setAdressemail(adresse);
+        compte.setMdp(passwordEncoder.encode(motDePasse));
+        compte.setRole(role.name());
+        compte.setPrenom(texte(prenom));
+        compte.setNom(texte(nom));
+        compte.setNumeropps(texte(numeroRpps));
+        return utilisateurRepository.save(compte);
     }
 
     /**
@@ -144,7 +156,9 @@ public class AdministrateurService {
         String nom = texte(saisie.getNom());
         String prenom = texte(saisie.getPrenom());
         String mutuelle = texte(saisie.getMutuelle());
-        String numeropps = texte(saisie.getNumeropps());
+        // Le n° RPPS n'existe que pour un médecin : pour les autres, on garde la valeur en base
+        String numeropps = Role.MEDECIN.name().equals(utilisateur.getRole())
+                ? texte(saisie.getNumeropps()) : utilisateur.getNumeropps();
         String numerocq = texte(saisie.getNumerocq());
 
         utilisateur.setAdressemail(adresse);

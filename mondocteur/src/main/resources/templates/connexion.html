@@ -26,6 +26,8 @@
 
         <!-- ?erreur est ajouté par Spring Security quand l'e-mail ou le mot de passe est faux -->
         <div class="alerte" th:if="${param.erreur}">E-mail ou mot de passe incorrect.</div>
+        <!-- ?inscrit est ajouté par InscriptionController après une inscription réussie -->
+        <div class="succes" th:if="${param.inscrit}">Compte créé : vous pouvez vous connecter.</div>
 
         <form th:action="@{/connexion}" method="post">
             <div class="champ">
@@ -39,6 +41,7 @@
             <button type="submit" class="bouton bouton-principal">Se connecter</button>
         </form>
 
+        <a class="retour" th:href="@{/inscription}">Pas encore de compte ? S'inscrire</a>
         <a class="retour" th:href="@{/}">Retour à l'accueil</a>
     </section>
 </main>

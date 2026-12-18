@@ -56,12 +56,13 @@
                     <label for="mutuelle">Mutuelle</label>
                     <input type="text" id="mutuelle" th:field="*{mutuelle}" maxlength="50">
                 </div>
-                <div class="champ">
-                    <label for="numeropps">N° RPPS (médecin)</label>
+                <!-- Le n° RPPS ne concerne que les médecins (ignoré par le service pour les autres rôles) -->
+                <div class="champ" th:if="${compte.role == 'MEDECIN'}">
+                    <label for="numeropps">Numéro RPPS</label>
                     <input type="text" id="numeropps" th:field="*{numeropps}" maxlength="50">
                 </div>
                 <div class="champ">
-                    <label for="numerocq">N° CQ</label>
+                    <label for="numerocq">Numéro Sécurité Sociale</label>
                     <input type="text" id="numerocq" th:field="*{numerocq}" maxlength="50">
                 </div>
             </div>

@@ -199,7 +199,10 @@ class AdministrateurSecuriteTest {
     @WithMockUser(username = "admin@test.fr", roles = "ADMINISTRATEUR")
     void unAdministrateurModifieLesInformationsDUnCompte() throws Exception {
         enregistrer(602, "ancien@test.fr", "PATIENT", null, null);
-        mvc.perform(get("/admin/utilisateurs/602/modifier")).andExpect(status().isOk());
+        mvc.perform(get("/admin/utilisateurs/602/modifier"))
+           .andExpect(status().isOk())
+           .andExpect(content().string(containsString("Numéro Sécurité Sociale")))
+           .andExpect(content().string(not(containsString("Numéro RPPS")))); // compte patient
         mvc.perform(post("/admin/utilisateurs/602/modifier").with(csrf())
                         .param("prenom", "Léa").param("nom", "Martin")
                         .param("adressemail", "nouveau@test.fr").param("abonement", "SANTE_PLUS")
@@ -210,6 +213,68 @@ class AdministrateurSecuriteTest {
         org.junit.jupiter.api.Assertions.assertEquals("Martin", modifie.getNom());
         org.junit.jupiter.api.Assertions.assertEquals("nouveau@test.fr", modifie.getAdressemail());
         org.junit.jupiter.api.Assertions.assertEquals("PATIENT", modifie.getRole());
+    }
+
+    // ----- Inscription -----
+
+    @Test
+    void unVisiteurVoitLesDeuxPortailsDInscriptionEtLesCgu() throws Exception {
+        mvc.perform(get("/inscription")).andExpect(status().isOk());
+        mvc.perform(get("/inscription/professionnel"))
+           .andExpect(status().isOk())
+           .andExpect(content().string(containsString("Numéro RPPS")));
+        mvc.perform(get("/cgu")).andExpect(status().isOk());
+    }
+
+    @Test
+    @Transactional
+    void sInscrireSansAccepterLesCguEstRefuse() throws Exception {
+        mvc.perform(post("/inscription").with(csrf())
+                        .param("prenom", "Camille").param("nom", "Durand").param("email", "sanscgu@test.fr")
+                        .param("motDePasse", "Patient#Docto2026").param("confirmation", "Patient#Docto2026"))
+           .andExpect(status().isOk())
+           .andExpect(content().string(containsString("conditions générales")));
+        org.junit.jupiter.api.Assertions.assertFalse(utilisateurRepository.existsByAdressemailIgnoreCase("sanscgu@test.fr"));
+    }
+
+    @Test
+    @Transactional
+    void unPatientSInscritPuisSeConnecte() throws Exception {
+        mvc.perform(post("/inscription").with(csrf())
+                        .param("prenom", "Camille").param("nom", "Durand").param("email", "nouveau.patient@test.fr")
+                        .param("motDePasse", "Patient#Docto2026").param("confirmation", "Patient#Docto2026")
+                        .param("cgu", "true"))
+           .andExpect(redirectedUrl("/connexion?inscrit"));
+
+        mvc.perform(formLogin("/connexion").userParameter("email").passwordParam("motDePasse")
+                        .user("nouveau.patient@test.fr").password("Patient#Docto2026"))
+           .andExpect(authenticated().withRoles("PATIENT"));
+    }
+
+    @Test
+    @Transactional
+    void lePortailProNeDonneJamaisLeRoleAdministrateur() throws Exception {
+        mvc.perform(post("/inscription/professionnel").with(csrf())
+                        .param("role", "ADMINISTRATEUR")
+                        .param("prenom", "Pirate").param("nom", "Pirate").param("email", "pirate.pro@test.fr")
+                        .param("motDePasse", "Pirate#Docto2026").param("confirmation", "Pirate#Docto2026")
+                        .param("cgu", "true"))
+           .andExpect(status().isOk());
+        org.junit.jupiter.api.Assertions.assertFalse(utilisateurRepository.existsByAdressemailIgnoreCase("pirate.pro@test.fr"));
+    }
+
+    @Test
+    @Transactional
+    void unMedecinSInscritAvecSonNumeroRpps() throws Exception {
+        mvc.perform(post("/inscription/professionnel").with(csrf())
+                        .param("role", "MEDECIN").param("numeroRpps", "10101010101")
+                        .param("prenom", "Paul").param("nom", "Martin").param("email", "dr.martin@test.fr")
+                        .param("motDePasse", "Medecin#Docto2026").param("confirmation", "Medecin#Docto2026")
+                        .param("cgu", "true"))
+           .andExpect(redirectedUrl("/connexion?inscrit"));
+        Utilisateur medecin = utilisateurRepository.findByAdressemailIgnoreCase("dr.martin@test.fr").orElseThrow();
+        org.junit.jupiter.api.Assertions.assertEquals("MEDECIN", medecin.getRole());
+        org.junit.jupiter.api.Assertions.assertEquals("10101010101", medecin.getNumeropps());
     }
 
     @Test

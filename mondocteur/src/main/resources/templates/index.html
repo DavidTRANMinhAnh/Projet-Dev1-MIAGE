@@ -4,7 +4,7 @@
     Styles : static/css/accueil.css
 
     emailConnecte / estAdmin / espaceConnecte : fournis à toutes les pages par UtilisateurConnecteAdvice.
-    Liens encore sans page derrière (à créer) : /inscription,
+    Liens encore sans page derrière (à créer) :
     la recherche, les spécialités et les pages du pied de page (href="#").
 -->
 <html lang="fr" xmlns:th="http://www.thymeleaf.org">
@@ -29,7 +29,7 @@
     <section class="heros">
         <div class="conteneur">
             <div>
-                <span class="badge">Plateforme française, données hébergées en France</span>
+                <span class="badge">Plateforme française, données hébergées en Europe</span>
                 <h1>Votre rendez-vous médical, <em>simplement</em> et en toute confiance.</h1>
                 <p class="sous-titre">
                     Trouvez un médecin ou un professionnel de santé près de chez vous
@@ -200,7 +200,7 @@
                     <li>Moins de rendez-vous non honorés grâce aux rappels</li>
                     <li>Accès partagé avec votre secrétariat</li>
                 </ul>
-                <a class="btn btn-blanc" href="#">Rejoindre DoctoPasLibre Pro</a>
+                <a class="btn btn-blanc" th:href="@{/inscription/professionnel}">Rejoindre DoctoPasLibre Pro</a>
             </div>
         </div>
     </section>
@@ -212,7 +212,7 @@
                 <div>
                     <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3 4 6v6c0 5 3.5 8 8 9 4.5-1 8-4 8-9V6z"/></svg>
                     <span><strong>Hébergement de données de santé</strong>
-                        <small>Données hébergées chez un hébergeur certifié HDS, en France.</small></span>
+                        <small>Données hébergées chez un hébergeur certifié HDS, en Europe.</small></span>
                 </div>
             </div>
             <div>
@@ -253,8 +253,8 @@
             <div>
                 <h4>Professionnels</h4>
                 <ul>
-                    <li><a href="#">Espace professionnel</a></li>
-                    <li><a href="#">Inscrire mon cabinet</a></li>
+                    <li><a th:href="@{/inscription/professionnel}">Espace professionnel</a></li>
+                    <li><a th:href="@{/inscription/professionnel}">Inscrire mon cabinet</a></li>
                     <li><a href="#">Tarifs Pro</a></li>
                 </ul>
             </div>
@@ -262,7 +262,7 @@
                 <h4>Informations légales</h4>
                 <ul>
                     <li><a href="#">Mentions légales</a></li>
-                    <li><a href="#">Conditions générales d'utilisation</a></li>
+                    <li><a th:href="@{/cgu}">Conditions générales d'utilisation</a></li>
                     <li><a href="#">Politique de confidentialité (RGPD)</a></li>
                     <li><a href="#">Protection des données de santé</a></li>
                     <li><a href="#">Gestion des cookies</a></li>

@@ -51,7 +51,7 @@
                 <th>Code</th>
                 <th>Abonnement</th>
                 <th>Rôle</th>
-                <th>Action</th>
+                <th>Actions</th>
             </tr>
             </thead>
             <tbody>
@@ -72,8 +72,9 @@
                         <button type="submit" class="bouton bouton-principal">Changer</button>
                     </form>
                 </td>
-                <td>
-                    <a class="bouton bouton-principal" th:href="@{/admin/utilisateurs/{code}/modifier(code=${u.id})}">Modifier</a>
+                <!-- Modifier et Supprimer côte à côte (.actions), comme sur la page des disponibilités -->
+                <td class="actions">
+                    <a class="bouton bouton-modifier" th:href="@{/admin/utilisateurs/{code}/modifier(code=${u.id})}">Modifier</a>
                     <span class="moi" th:if="${estMoi}">vous</span>
                     <form th:unless="${estMoi}" method="post"
                           th:action="@{/admin/utilisateurs/{code}/supprimer(code=${u.id})}"

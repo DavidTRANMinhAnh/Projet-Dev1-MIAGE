@@ -18,7 +18,7 @@
         <nav class="menu" th:if="${emailConnecte == null}">
             <a th:href="@{/#etapes}">Comment ça marche</a>
             <a th:href="@{/#offres}">Patient+</a>
-            <a th:href="@{/#offres}">Espace professionnel</a>
+            <a th:href="@{/inscription/professionnel}">Espace professionnel</a>
         </nav>
         <!-- Patient -->
         <nav class="menu" th:if="${espaceConnecte == '/patient'}">
