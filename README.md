@@ -102,25 +102,53 @@ Liste provisoire, triée par lot. Les développeurs seront affectés au sprint p
 
 Le backlog est suivi dans les issues du dépôt et dans le GitHub Project « Projet-Dev1 » (vues Backlog et Sprint-Backlog). Chaque user story a sa propre issue, avec des labels pour le lot, la criticité, le sprint et le développeur.
 
+## État actuel (18 décembre)
+
+### Application web (`mondocteur/`)
+
+| Fonctionnalité | Pages | Accès |
+|---|---|---|
+| Accueil, CGU | `/`, `/cgu` | tout le monde |
+| Inscription patient et inscription professionnel | `/inscription`, `/inscription/professionnel` | tout le monde |
+| Connexion et déconnexion | `/connexion` | tout le monde |
+| Espace personnel selon le rôle | `/patient`, `/medecin`, `/moderateur`, `/laboratoire` | rôle correspondant |
+| Administration : liste des utilisateurs, modification, changement de rôle, suppression, création d'un administrateur | `/admin/utilisateurs` | administrateur |
+| Agenda du médecin : créneaux de consultation et périodes de vacances | `/medecin/agenda` | médecin |
+| Disponibilités du patient | `/patient/disponibilites` | patient |
+
+Le premier administrateur est créé au démarrage s'il n'existe pas encore, à partir des variables d'environnement `ADMIN_EMAIL` et `ADMIN_PASSWORD`.
+
+Le moteur de parcours de soins du lot 3 (planification des rendez-vous d'un parcours, recommandations de praticiens) est intégré côté modèle et services, avec ses tests (`model/parcours`, `model/planification`, `service/parcours`). Il n'a pas encore d'écran.
+
+### Prototype console (`src/`)
+
+Avant l'application web, une partie des user stories a été codée en Java simple, sans Spring, dans `src/doctopaslibre` : création des comptes (patient, médecin), connexion, contrôle d'accès, modération et vérification des médecins, historique des rendez-vous et type de chirurgie. Les classes `AppTest*` lancent les scénarios et affichent `[OK]` ou `[KO]` pour chaque critère d'acceptation. Ces fonctionnalités restent à porter dans l'application web.
+
 ## Technologies
 
 - Java 21, Spring Boot 4.2, Maven
 - Thymeleaf pour les pages HTML
 - Spring Data JPA pour la base de données
 - Spring Security pour la connexion et les rôles
-- H2 en mémoire pour développer, PostgreSQL hébergé sur Supabase pour la base partagée
+- PostgreSQL hébergé sur Supabase pour la base partagée, H2 en mémoire pour les tests
 
 ## Organisation du dépôt
 
 ```
-Documents/          sujet, backlog, user stories, recommandations juridiques
-docs/               documentation technique (dont le guide Spring Boot)
+Documents/          sujet, backlog, user stories, livrables, recommandations juridiques (Droit/)
+Prototypes/         premiers modèles (inscription)
 mondocteur/         l'application Spring Boot
+src/doctopaslibre/  le prototype console en Java simple
 ```
 
 ## Lancer l'application
 
 Il faut Java 21. Maven n'a pas besoin d'être installé : le projet contient `mvnw`.
+
+L'application se connecte à la base Supabase partagée. Avant de la lancer, définissez ces variables d'environnement (demandez les valeurs à David, ne les écrivez jamais dans un fichier du dépôt) :
+
+- `SUPABASE_DB_URL`, `SUPABASE_DB_USER`, `SUPABASE_DB_PASSWORD` : accès à la base
+- `ADMIN_EMAIL`, `ADMIN_PASSWORD` : premier administrateur (facultatif)
 
 ```bash
 git clone https://github.com/DavidTRANMinhAnh/Projet-Dev1-MIAGE.git
@@ -128,15 +156,24 @@ cd Projet-Dev1-MIAGE/mondocteur
 ./mvnw spring-boot:run          # Windows : .\mvnw.cmd spring-boot:run
 ```
 
-L'application démarre sur http://localhost:8080 avec le profil `dev`, qui utilise une base H2 en mémoire. La console H2 est sur http://localhost:8080/h2-console.
+L'application démarre sur http://localhost:8080.
 
-Pour travailler sur la base Supabase, définissez les variables d'environnement `SUPABASE_DB_URL`, `SUPABASE_DB_USER` et `SUPABASE_DB_PASSWORD`, puis lancez avec le profil `supabase` :
+Les tests tournent sur une base H2 en mémoire et n'ont besoin d'aucune variable :
 
 ```bash
-./mvnw spring-boot:run -Dspring-boot.run.profiles=supabase
+./mvnw test                     # Windows : .\mvnw.cmd test
 ```
 
-La marche à suivre complète est dans le [guide Spring Boot](docs/GUIDE_SPRING_BOOT.md), section 5.
+La marche à suivre complète est dans le [guide Spring Boot](Documents/Aide%20SpringBoot/GUIDE_SPRING_BOOT.md), sections 5 et 6.
+
+### Lancer le prototype console
+
+Depuis la racine du dépôt, avec Java 21 :
+
+```bash
+javac -encoding UTF-8 -d out $(find src -name "*.java")
+java -cp out doctopaslibre.AppTestComptes      # ou AppTestModeration, AppTestChirurgieHistorique
+```
 
 ## Règles de l'équipe
 
@@ -148,5 +185,7 @@ La marche à suivre complète est dans le [guide Spring Boot](docs/GUIDE_SPRING_
 
 - [Guide Spring Boot pour débutants](Documents/Aide%20SpringBoot/GUIDE_SPRING_BOOT.md) : MVC, structure des packages, exemple CRUD complet, configuration, erreurs fréquentes
 - `Documents/SujetM1Miage-Phase1.docx` : sujet du projet
-- `Documents/Backlog_DoctoPasLibre_Groupe2.xlsx` : backlog produit
-- `Documents/User_Stories_DoctoPasLibre_Groupe2.docx` : user stories
+- `Documents/Backlog_14 12_Groupe2.xlsx` : backlog produit
+- `Documents/Livrables/User_Stories_14 12_Groupe2.docx` : user stories
+- `Documents/Livrables/rendu-phase1_14 12/` : backlogs rendus le 14/12
+- `Documents/Droit/` : recommandations juridiques des M2 Droit du numérique
