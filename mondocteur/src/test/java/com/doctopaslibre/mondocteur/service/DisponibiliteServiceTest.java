@@ -24,6 +24,7 @@ import org.mockito.junit.jupiter.MockitoExtension;
 
 import com.doctopaslibre.mondocteur.dto.DisponibiliteDto;
 import com.doctopaslibre.mondocteur.entity.Disponibilitepatient;
+import com.doctopaslibre.mondocteur.entity.Patient;
 import com.doctopaslibre.mondocteur.entity.Utilisateur;
 import com.doctopaslibre.mondocteur.model.Calendrier;
 import com.doctopaslibre.mondocteur.repository.DisponibilitepatientRepository;
@@ -58,7 +59,7 @@ class DisponibiliteServiceTest {
 
     // Crée un patient avec l'abonnement donné
     private Utilisateur patient(Integer code, String abonnement) {
-        Utilisateur u = new Utilisateur();
+        Patient u = new Patient();
         u.setId(code);
         u.setAdressemail("p" + code + "@test.fr");
         u.setAbonement(abonnement);

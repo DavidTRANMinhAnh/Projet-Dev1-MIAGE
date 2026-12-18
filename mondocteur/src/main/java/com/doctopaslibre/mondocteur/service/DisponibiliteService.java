@@ -8,6 +8,7 @@ import org.springframework.stereotype.Service;
 
 import com.doctopaslibre.mondocteur.dto.DisponibiliteDto;
 import com.doctopaslibre.mondocteur.entity.Disponibilitepatient;
+import com.doctopaslibre.mondocteur.entity.Patient;
 import com.doctopaslibre.mondocteur.entity.Utilisateur;
 import com.doctopaslibre.mondocteur.model.Abonnement;
 import com.doctopaslibre.mondocteur.model.Calendrier;
@@ -132,7 +133,7 @@ public class DisponibiliteService {
 
         // Le patient doit exister et être abonné Santé+
         Utilisateur patient = patient(email);
-        if (!Abonnement.SANTE_PLUS.correspond(patient.getAbonement())) {
+        if (!(patient instanceof Patient p) || !Abonnement.SANTE_PLUS.correspond(p.getAbonement())) {
             throw new IllegalArgumentException("Cette fonctionnalité est réservée aux patients Santé+.");
         }
         return patient;

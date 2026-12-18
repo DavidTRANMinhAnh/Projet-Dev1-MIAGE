@@ -23,6 +23,8 @@
     <p><a th:href="@{/admin/utilisateurs}">← Comptes</a></p>
     <h1>Modifier un compte</h1>
     <p class="intro">Rôle : <strong th:text="${compte.role} ?: '-'">PATIENT</strong></p>
+    <p class="intro" th:if="${compte.role == 'PATIENT'}">Date de naissance :
+        <strong th:text="${compte.dateNaissance != null} ? ${#temporals.format(compte.dateNaissance, 'dd/MM/yyyy')} : '-'">17/05/1990</strong></p>
 
     <div class="alerte" th:if="${erreur}" th:text="${erreur}">Message d'erreur</div>
 
@@ -43,7 +45,7 @@
                     <label for="adressemail">Adresse e-mail</label>
                     <input type="email" id="adressemail" th:field="*{adressemail}" maxlength="50" required>
                 </div>
-                <div class="champ">
+                <div class="champ" th:if="${compte.role == 'PATIENT'}">
                     <label for="abonement">Abonnement</label>
                     <select id="abonement" th:field="*{abonement}">
                         <option value="">Aucun</option>
@@ -52,14 +54,18 @@
                 </div>
             </div>
             <div class="ligne">
-                <div class="champ">
+                <!-- Champs propres à une sous-classe (Patient, Medecin, Laboratoire) : ignorés par le service pour les autres -->
+                <div class="champ" th:if="${compte.role == 'PATIENT'}">
                     <label for="mutuelle">Mutuelle</label>
                     <input type="text" id="mutuelle" th:field="*{mutuelle}" maxlength="50">
                 </div>
-                <!-- Le n° RPPS ne concerne que les médecins (ignoré par le service pour les autres rôles) -->
                 <div class="champ" th:if="${compte.role == 'MEDECIN'}">
-                    <label for="numeropps">Numéro RPPS</label>
-                    <input type="text" id="numeropps" th:field="*{numeropps}" maxlength="50">
+                    <label for="numeroRpps">Numéro RPPS</label>
+                    <input type="text" id="numeroRpps" th:field="*{numeroRpps}" maxlength="50">
+                </div>
+                <div class="champ" th:if="${compte.role == 'LABORATOIRE'}">
+                    <label for="raisonSociale">Raison sociale</label>
+                    <input type="text" id="raisonSociale" th:field="*{raisonSociale}" maxlength="50">
                 </div>
                 <div class="champ">
                     <label for="numerocq">Numéro Sécurité Sociale</label>

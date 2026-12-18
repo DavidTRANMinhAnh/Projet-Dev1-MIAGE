@@ -24,6 +24,7 @@ import org.mockito.junit.jupiter.MockitoExtension;
 import com.doctopaslibre.mondocteur.dto.DisponibiliteDto;
 import com.doctopaslibre.mondocteur.entity.Disponibilite;
 import com.doctopaslibre.mondocteur.entity.Indisponibilite;
+import com.doctopaslibre.mondocteur.entity.Medecin;
 import com.doctopaslibre.mondocteur.entity.Utilisateur;
 import com.doctopaslibre.mondocteur.repository.DisponibiliteRepository;
 import com.doctopaslibre.mondocteur.repository.IndisponibiliteRepository;
@@ -53,7 +54,7 @@ class MedecinAgendaServiceTest {
     void setUp() {
         service = new MedecinAgendaService(disponibiliteRepository, indisponibiliteRepository,
                 utilisateurRepository, lieuRepository, specialiteRepository);
-        medecin = new Utilisateur();
+        medecin = new Medecin();
         medecin.setId(1);
         // lenient : enVacances() reçoit directement le médecin, sans passer par l'e-mail
         lenient().when(utilisateurRepository.findByAdressemailIgnoreCase(EMAIL)).thenReturn(Optional.of(medecin));
@@ -125,7 +126,7 @@ class MedecinAgendaServiceTest {
 
     @Test
     void neJamaisSupprimerLeCreneauDUnAutreMedecin() {
-        Utilisateur autre = new Utilisateur();
+        Utilisateur autre = new Medecin();
         autre.setId(2);
         Disponibilite creneauAutre = new Disponibilite();
         creneauAutre.setId(3);

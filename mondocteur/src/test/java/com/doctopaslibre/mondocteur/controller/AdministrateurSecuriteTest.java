@@ -21,7 +21,10 @@ import org.springframework.security.test.context.support.WithMockUser;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.transaction.annotation.Transactional;
 
+import com.doctopaslibre.mondocteur.entity.Medecin;
+import com.doctopaslibre.mondocteur.entity.Patient;
 import com.doctopaslibre.mondocteur.entity.Utilisateur;
+import com.doctopaslibre.mondocteur.model.Role;
 import com.doctopaslibre.mondocteur.repository.UtilisateurRepository;
 import com.doctopaslibre.mondocteur.service.AdministrateurService;
 
@@ -159,10 +162,9 @@ class AdministrateurSecuriteTest {
     }
 
     private void enregistrer(Integer code, String email, String role, String prenom, String nom) {
-        Utilisateur u = new Utilisateur();
+        Utilisateur u = Utilisateur.nouveau(Role.valueOf(role));
         u.setId(code);
         u.setAdressemail(email);
-        u.setRole(role);
         u.setPrenom(prenom);
         u.setNom(nom);
         utilisateurRepository.save(u);
@@ -202,6 +204,7 @@ class AdministrateurSecuriteTest {
         mvc.perform(get("/admin/utilisateurs/602/modifier"))
            .andExpect(status().isOk())
            .andExpect(content().string(containsString("Numéro Sécurité Sociale")))
+           .andExpect(content().string(containsString("Date de naissance")))
            .andExpect(content().string(not(containsString("Numéro RPPS")))); // compte patient
         mvc.perform(post("/admin/utilisateurs/602/modifier").with(csrf())
                         .param("prenom", "Léa").param("nom", "Martin")
@@ -213,6 +216,12 @@ class AdministrateurSecuriteTest {
         org.junit.jupiter.api.Assertions.assertEquals("Martin", modifie.getNom());
         org.junit.jupiter.api.Assertions.assertEquals("nouveau@test.fr", modifie.getAdressemail());
         org.junit.jupiter.api.Assertions.assertEquals("PATIENT", modifie.getRole());
+
+        // La liste affiche l'identifiant du prototype et l'abonnement (patient seulement)
+        mvc.perform(get("/admin/utilisateurs"))
+           .andExpect(status().isOk())
+           .andExpect(content().string(containsString("PAT-602")))
+           .andExpect(content().string(containsString("SANTE_PLUS")));
     }
 
     // ----- Inscription -----
@@ -241,7 +250,8 @@ class AdministrateurSecuriteTest {
     @Transactional
     void unPatientSInscritPuisSeConnecte() throws Exception {
         mvc.perform(post("/inscription").with(csrf())
-                        .param("prenom", "Camille").param("nom", "Durand").param("email", "nouveau.patient@test.fr")
+                        .param("prenom", "Camille").param("nom", "Durand").param("dateNaissance", "1990-05-17")
+                        .param("email", "nouveau.patient@test.fr")
                         .param("motDePasse", "Patient#Docto2026").param("confirmation", "Patient#Docto2026")
                         .param("cgu", "true"))
            .andExpect(redirectedUrl("/connexion?inscrit"));
@@ -274,17 +284,16 @@ class AdministrateurSecuriteTest {
            .andExpect(redirectedUrl("/connexion?inscrit"));
         Utilisateur medecin = utilisateurRepository.findByAdressemailIgnoreCase("dr.martin@test.fr").orElseThrow();
         org.junit.jupiter.api.Assertions.assertEquals("MEDECIN", medecin.getRole());
-        org.junit.jupiter.api.Assertions.assertEquals("10101010101", medecin.getNumeropps());
+        org.junit.jupiter.api.Assertions.assertEquals("10101010101", ((Medecin) medecin).getNumeroRpps());
     }
 
     @Test
     @Transactional
     void unPatientConnecteRevientALAccueil() throws Exception {
-        Utilisateur patient = new Utilisateur();
+        Utilisateur patient = new Patient();
         patient.setId(500);
         patient.setAdressemail("patient@test.fr");
         patient.setMdp(passwordEncoder.encode("Patient#Docto2026"));
-        patient.setRole("PATIENT");
         utilisateurRepository.save(patient);
 
         mvc.perform(formLogin("/connexion").userParameter("email").passwordParam("motDePasse")

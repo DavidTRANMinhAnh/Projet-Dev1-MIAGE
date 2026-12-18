@@ -1,6 +1,7 @@
 package com.doctopaslibre.mondocteur.repository;
 
 import static org.junit.jupiter.api.Assertions.*;
+import com.doctopaslibre.mondocteur.entity.Patient;
 import com.doctopaslibre.mondocteur.entity.Specialite;
 import com.doctopaslibre.mondocteur.entity.Utilisateur;
 import org.junit.jupiter.api.Test;
@@ -20,7 +21,7 @@ class UtilisateurRepositoryTest     {
     @Test
     void devraitEnregistrerEtRelireUnUtilisateur() {
         // 1. Préparation (adapte les setters selon les champs exacts de ton entité Utilisateur)
-        Utilisateur utilisateur = new Utilisateur();
+        Utilisateur utilisateur = new Patient();
         utilisateur.setId(1);
         utilisateur.setCoordonneesBanque("Cardiologie");
 

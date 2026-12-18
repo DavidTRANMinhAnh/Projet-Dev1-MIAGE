@@ -23,6 +23,7 @@ import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 
 import com.doctopaslibre.mondocteur.entity.Utilisateur;
+import com.doctopaslibre.mondocteur.model.Role;
 import com.doctopaslibre.mondocteur.repository.UtilisateurRepository;
 
 /**
@@ -46,10 +47,9 @@ class AdministrateurServiceTest {
     }
 
     private Utilisateur compte(Integer code, String email, String role) {
-        Utilisateur u = new Utilisateur();
+        Utilisateur u = Utilisateur.nouveau(Role.valueOf(role));
         u.setId(code);
         u.setAdressemail(email);
-        u.setRole(role);
         return u;
     }
 

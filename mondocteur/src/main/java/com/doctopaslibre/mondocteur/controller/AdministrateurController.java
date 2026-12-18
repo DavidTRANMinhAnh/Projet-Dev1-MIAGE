@@ -12,6 +12,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
+import com.doctopaslibre.mondocteur.dto.CompteDto;
 import com.doctopaslibre.mondocteur.entity.Utilisateur;
 import com.doctopaslibre.mondocteur.model.Abonnement;
 import com.doctopaslibre.mondocteur.model.Role;
@@ -61,7 +62,7 @@ public class AdministrateurController {
     @GetMapping("/utilisateurs/{code}/modifier")
     public String formulaireModification(@PathVariable Integer code, Model model, RedirectAttributes redirection) {
         try {
-            model.addAttribute("compte", administrateurService.trouver(code));
+            model.addAttribute("compte", CompteDto.depuis(administrateurService.trouver(code)));
         } catch (IllegalArgumentException e) {
             redirection.addFlashAttribute("erreur", e.getMessage());
             return REDIRECTION;
@@ -72,13 +73,22 @@ public class AdministrateurController {
 
     /** POST /admin/utilisateurs/{code}/modifier : enregistre les informations (pas le rôle ni le mot de passe). */
     @PostMapping("/utilisateurs/{code}/modifier")
-    public String modifier(@PathVariable Integer code, @ModelAttribute("compte") Utilisateur saisie,
+    public String modifier(@PathVariable Integer code, @ModelAttribute("compte") CompteDto saisie,
                            Model model, Principal principal, RedirectAttributes redirection) {
         try {
             administrateurService.modifierInformations(code, saisie, principal.getName());
         } catch (IllegalArgumentException e) {
-            // On réaffiche le formulaire avec ce qui a été saisi
+            // On réaffiche le formulaire avec ce qui a été saisi ; id, rôle et date viennent de la base, pas du formulaire
+            CompteDto enBase;
+            try {
+                enBase = CompteDto.depuis(administrateurService.trouver(code));
+            } catch (IllegalArgumentException introuvable) {
+                redirection.addFlashAttribute("erreur", introuvable.getMessage());
+                return REDIRECTION;
+            }
             saisie.setId(code);
+            saisie.setRole(enBase.getRole());
+            saisie.setDateNaissance(enBase.getDateNaissance());
             model.addAttribute("abonnements", Abonnement.values());
             model.addAttribute("erreur", e.getMessage());
             return "admin/utilisateur";

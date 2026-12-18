@@ -3,7 +3,7 @@
     Inscription (InscriptionController).
       - professionnel = false : GET/POST /inscription, compte patient ;
       - professionnel = true  : GET/POST /inscription/professionnel, compte médecin ou laboratoire.
-    Après une erreur, le contrôleur renvoie : erreur, role, prenom, nom, email, numeroRpps
+    Après une erreur, le contrôleur renvoie : erreur, role, prenom, nom, dateNaissance, email, numeroRpps, raisonSociale
     (le mot de passe n'est jamais réaffiché).
 -->
 <html lang="fr" xmlns:th="http://www.thymeleaf.org">
@@ -55,6 +55,17 @@
                 </div>
             </div>
 
+            <div class="champ" th:unless="${professionnel}">
+                <label for="dateNaissance">Date de naissance</label>
+                <input type="date" id="dateNaissance" name="dateNaissance" th:value="${dateNaissance}"
+                       th:max="${#temporals.format(#temporals.createToday(), 'yyyy-MM-dd')}" required autocomplete="bday">
+            </div>
+
+            <div class="champ" id="blocRaisonSociale" th:if="${professionnel}">
+                <label for="raisonSociale">Raison sociale du laboratoire</label>
+                <input type="text" id="raisonSociale" name="raisonSociale" th:value="${raisonSociale}" maxlength="50" autocomplete="organization">
+            </div>
+
             <div class="champ" id="blocRpps" th:if="${professionnel}">
                 <label for="numeroRpps">Numéro RPPS (11 chiffres)</label>
                 <input type="text" id="numeroRpps" name="numeroRpps" th:value="${numeroRpps}" inputmode="numeric" maxlength="14">
@@ -96,14 +107,15 @@
     </section>
 </main>
 
-<!-- Le n° RPPS ne concerne que les médecins : masqué pour un laboratoire -->
+<!-- N° RPPS : médecin seulement ; raison sociale : laboratoire seulement -->
 <script th:if="${professionnel}">
     const role = document.getElementById('role');
-    const blocRpps = document.getElementById('blocRpps');
     const majRpps = () => {
         const medecin = role.value === 'MEDECIN';
-        blocRpps.hidden = !medecin;
+        document.getElementById('blocRpps').hidden = !medecin;
         document.getElementById('numeroRpps').required = medecin;
+        document.getElementById('blocRaisonSociale').hidden = medecin;
+        document.getElementById('raisonSociale').required = !medecin;
     };
     role.addEventListener('change', majRpps);
     majRpps();

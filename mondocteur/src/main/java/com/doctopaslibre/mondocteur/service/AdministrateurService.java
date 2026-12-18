@@ -9,6 +9,11 @@ import org.springframework.data.domain.Sort;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
+import com.doctopaslibre.mondocteur.dto.CompteDto;
+import com.doctopaslibre.mondocteur.entity.Administrateur;
+import com.doctopaslibre.mondocteur.entity.Laboratoire;
+import com.doctopaslibre.mondocteur.entity.Medecin;
+import com.doctopaslibre.mondocteur.entity.Patient;
 import com.doctopaslibre.mondocteur.entity.Utilisateur;
 import com.doctopaslibre.mondocteur.model.Abonnement;
 import com.doctopaslibre.mondocteur.model.Role;
@@ -50,16 +55,17 @@ public class AdministrateurService {
      * @throws IllegalArgumentException si l'e-mail est invalide ou déjà pris, ou si le mot de passe est trop faible
      */
     public Utilisateur creerAdministrateur(String email, String motDePasse) {
-        return creerCompte(email, motDePasse, Role.ADMINISTRATEUR, null, null, null);
+        return creerCompte(new Administrateur(), email, motDePasse, null, null);
     }
 
     /**
-     * Crée un compte avec ce rôle (administration ou inscription publique, voir InscriptionService).
-     * Mêmes contrôles d'e-mail et de mot de passe pour tous les comptes.
+     * Enregistre un nouveau compte (administration ou inscription publique, voir InscriptionService).
+     * Le compte arrive déjà de la bonne sous-classe (Patient, Medecin...) avec ses champs propres
+     * (date de naissance, n° RPPS...) ; ici on fait les contrôles communs à tous les comptes.
      */
     // shortcut: synchronized protège "plus grand code + 1" sur un seul serveur, passer à une colonne identity si l'appli tourne sur plusieurs instances
-    public synchronized Utilisateur creerCompte(String email, String motDePasse, Role role,
-                                                String prenom, String nom, String numeroRpps) {
+    public synchronized Utilisateur creerCompte(Utilisateur compte, String email, String motDePasse,
+                                                String prenom, String nom) {
         String adresse = normaliserEmail(email);
         if (!emailValide(adresse)) {
             throw new IllegalArgumentException("Adresse e-mail invalide.");
@@ -71,15 +77,12 @@ public class AdministrateurService {
             throw new IllegalArgumentException(MESSAGE_MOT_DE_PASSE);
         }
 
-        Utilisateur compte = new Utilisateur();
         // "code" est un entier sans auto-incrément en base : plus grand code + 1
         compte.setId(codeSuivant());
         compte.setAdressemail(adresse);
         compte.setMdp(passwordEncoder.encode(motDePasse));
-        compte.setRole(role.name());
         compte.setPrenom(texte(prenom));
         compte.setNom(texte(nom));
-        compte.setNumeropps(texte(numeroRpps));
         return utilisateurRepository.save(compte);
     }
 
@@ -102,6 +105,9 @@ public class AdministrateurService {
         }
         utilisateur.setRole(role.name());
         utilisateurRepository.save(utilisateur);
+        if (role == Role.MEDECIN) {
+            utilisateurRepository.mettreEnAttenteSiSansStatut(code);
+        }
     }
 
     /**
@@ -127,12 +133,14 @@ public class AdministrateurService {
     /**
      * Modifie les informations d'un compte (pas le rôle ni le mot de passe).
      * Seuls les champs ci-dessous sont recopiés depuis "saisie" : un champ role ou mdp
-     * glissé dans le formulaire est ignoré.
+     * glissé dans le formulaire est ignoré. Les champs propres à une sous-classe ne sont
+     * recopiés que pour elle (abonnement et mutuelle : patient, n° RPPS : médecin,
+     * raison sociale : laboratoire).
      *
      * @throws IllegalArgumentException si l'e-mail est invalide ou pris par un autre compte,
      *                                  si un champ dépasse 50 caractères ou si l'abonnement est inconnu
      */
-    public void modifierInformations(Integer code, Utilisateur saisie, String emailAdmin) {
+    public void modifierInformations(Integer code, CompteDto saisie, String emailAdmin) {
         Utilisateur utilisateur = trouver(code);
         String adresse = normaliserEmail(saisie.getAdressemail());
         if (!emailValide(adresse)) {
@@ -148,26 +156,31 @@ public class AdministrateurService {
                     throw new IllegalArgumentException("Un autre compte utilise déjà cette adresse e-mail.");
                 });
         String abonnement = texte(saisie.getAbonement());
-        if (abonnement != null && Arrays.stream(Abonnement.values()).noneMatch(a -> a.correspond(abonnement))) {
+        if (utilisateur instanceof Patient && abonnement != null
+                && Arrays.stream(Abonnement.values()).noneMatch(a -> a.correspond(abonnement))) {
             throw new IllegalArgumentException("Abonnement inconnu.");
         }
 
         // Tout est vérifié avant de toucher au compte
         String nom = texte(saisie.getNom());
         String prenom = texte(saisie.getPrenom());
-        String mutuelle = texte(saisie.getMutuelle());
-        // Le n° RPPS n'existe que pour un médecin : pour les autres, on garde la valeur en base
-        String numeropps = Role.MEDECIN.name().equals(utilisateur.getRole())
-                ? texte(saisie.getNumeropps()) : utilisateur.getNumeropps();
         String numerocq = texte(saisie.getNumerocq());
+        String mutuelle = texte(saisie.getMutuelle());
+        String numeroRpps = texte(saisie.getNumeroRpps());
+        String raisonSociale = texte(saisie.getRaisonSociale());
 
         utilisateur.setAdressemail(adresse);
         utilisateur.setNom(nom);
         utilisateur.setPrenom(prenom);
-        utilisateur.setAbonement(abonnement);
-        utilisateur.setMutuelle(mutuelle);
-        utilisateur.setNumeropps(numeropps);
         utilisateur.setNumerocq(numerocq);
+        if (utilisateur instanceof Patient patient) {
+            patient.setAbonement(abonnement);
+            patient.setMutuelle(mutuelle);
+        } else if (utilisateur instanceof Medecin medecin) {
+            medecin.setNumeroRpps(numeroRpps);
+        } else if (utilisateur instanceof Laboratoire laboratoire) {
+            laboratoire.setRaisonSociale(raisonSociale);
+        }
         utilisateurRepository.save(utilisateur);
     }
 
