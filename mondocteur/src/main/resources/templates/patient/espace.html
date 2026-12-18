@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<!-- Espace patient (EspaceController, GET /patient). Réservé au rôle PATIENT. -->
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Mon espace patient - DoctoPasLibre</title>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap">
+    <link rel="stylesheet" th:href="@{/css/entete.css}">
+    <link rel="stylesheet" th:href="@{/css/disponibilites.css}">
+</head>
+<body>
+<header th:replace="~{fragments/entete :: entete}"></header>
+
+<main class="conteneur">
+    <h1>Mon espace patient</h1>
+
+    <section class="carte">
+        <h2>Mes disponibilités</h2>
+        <p>Indiquez quand vous êtes disponible pour un rendez-vous (abonnement Patient+).</p>
+        <a class="bouton bouton-principal" th:href="@{/patient/disponibilites}">Gérer mes disponibilités</a>
+    </section>
+
+</main>
+
+</body>
+</html>

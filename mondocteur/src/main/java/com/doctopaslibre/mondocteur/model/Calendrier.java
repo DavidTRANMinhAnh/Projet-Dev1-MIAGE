@@ -37,18 +37,6 @@ public class Calendrier {
         return heureD.plusMinutes(duree);
     }
 
-    /**
-     * Indique si deux créneaux se chevauchent : même date, et chacun commence
-     * avant que l'autre se termine. Deux créneaux qui se touchent
-     * (10:00-10:30 puis 10:30-11:00) ne se chevauchent pas.
-     */
-    public boolean chevauche(Calendrier autre) {
-        if (autre == null || !dateR.equals(autre.dateR)) {
-            return false;
-        }
-        return heureD.isBefore(autre.getHeureFin()) && autre.heureD.isBefore(getHeureFin());
-    }
-
     // ----- Getters et setters -----
 
     public LocalDate getDateR() {

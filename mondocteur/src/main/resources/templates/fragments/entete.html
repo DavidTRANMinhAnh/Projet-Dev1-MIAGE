@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<!--
+    En-tête commun à toutes les pages : th:replace="~{fragments/entete :: entete}".
+    La page doit charger static/css/entete.css.
+    emailConnecte / estAdmin / espaceConnecte : fournis par UtilisateurConnecteAdvice.
+    Le menu change selon le profil (visiteur, patient, administrateur, autres rôles).
+-->
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+<body>
+<header class="entete" th:fragment="entete">
+    <div class="conteneur">
+        <a class="logo" th:href="@{/}">
+            <img class="logo-icone" th:src="@{/img/logo.svg}" alt="">
+            <span>Docto<span class="pas">Pas</span>Libre</span>
+        </a>
+
+        <!-- Visiteur : présentation du site -->
+        <nav class="menu" th:if="${emailConnecte == null}">
+            <a th:href="@{/#etapes}">Comment ça marche</a>
+            <a th:href="@{/#offres}">Patient+</a>
+            <a th:href="@{/inscription/professionnel}">Espace professionnel</a>
+        </nav>
+        <!-- Patient -->
+        <nav class="menu" th:if="${espaceConnecte == '/patient'}">
+            <a th:href="@{/patient/disponibilites}">Mes disponibilités</a>
+            <a th:href="@{/#offres}">Patient+</a>
+        </nav>
+        <!-- Médecin -->
+        <nav class="menu" th:if="${espaceConnecte == '/medecin'}">
+            <a th:href="@{/medecin/agenda}">Mon agenda</a>
+        </nav>
+        <!-- Administrateur -->
+        <nav class="menu" th:if="${estAdmin}">
+            <a th:href="@{/admin/utilisateurs}">Comptes</a>
+        </nav>
+
+        <div class="compte" th:if="${emailConnecte == null}">
+            <a class="btn btn-contour" th:href="@{/connexion}">Se connecter</a>
+            <a class="btn btn-plein" th:href="@{/inscription}">S'inscrire</a>
+        </div>
+        <!-- Connecté : déconnexion en POST (voir SecurityConfig) -->
+        <form class="compte" th:unless="${emailConnecte == null}" th:action="@{/deconnexion}" method="post">
+            <span class="connecte" th:text="${nomConnecte}">Camille Durand</span>
+            <a class="btn btn-contour" th:if="${espaceConnecte}" th:href="@{${espaceConnecte}}"
+               th:text="${estAdmin} ? 'Administration' : 'Mon espace'">Mon espace</a>
+            <button class="btn btn-plein" type="submit">Se déconnecter</button>
+        </form>
+    </div>
+    <p class="bandeau-urgence">En cas d'urgence, appelez le <strong>15</strong> ou le <strong>112</strong>.</p>
+</header>
+</body>
+</html>

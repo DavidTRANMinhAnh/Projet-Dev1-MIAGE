@@ -22,12 +22,12 @@ class SpecialiteRepositoryTest {
     void devraitEnregistrerEtRelireUneSpecialite() {
         // 1. Préparation (adapte les setters selon les champs exacts de ton entité Specialite)
         Specialite specialite = new Specialite();
-        specialite.setCodespe("CARDIO");
+        specialite.setId(1);
         specialite.setNom("Cardiologie");
 
         // 2. Action
         Specialite sauvegardee = specialiteRepository.save(specialite);
-        Optional<Specialite> retrouvee = specialiteRepository.findById("CARDIO");
+        Optional<Specialite> retrouvee = specialiteRepository.findById(1);
 
         // 3. Vérification
         assertNotNull(sauvegardee);

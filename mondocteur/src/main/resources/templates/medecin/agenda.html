@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<!--
+    Agenda du médecin (MedecinAgendaController, GET /medecin/agenda). Réservé au rôle MEDECIN.
+
+    Données : creneaux (List<Disponibilite>), vacances (List<Indisponibilite>),
+              lieux (List<Lieu>), specialites (List<Specialite>), succes / erreur (facultatifs).
+    Un créneau a une date précise OU un jour de la semaine (il se répète alors chaque semaine).
+    Les vacances sont des journées entières, début et fin inclus.
+-->
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Mon agenda - DoctoPasLibre</title>
+    <link rel="icon" type="image/svg+xml" th:href="@{/img/logo.svg}">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap">
+    <link rel="stylesheet" th:href="@{/css/entete.css}">
+    <link rel="stylesheet" th:href="@{/css/disponibilites.css}">
+</head>
+<body>
+<header th:replace="~{fragments/entete :: entete}"></header>
+
+<main class="conteneur">
+    <h1>Mon agenda</h1>
+    <p class="intro">Vos créneaux de consultation et vos vacances.</p>
+
+    <div class="succes" th:if="${succes}" th:text="${succes}">Message de succès</div>
+    <div class="alerte" th:if="${erreur}" th:text="${erreur}">Message d'erreur</div>
+    <div class="alerte" th:if="${#lists.isEmpty(lieux) or #lists.isEmpty(specialites)}">
+        Aucun lieu ou aucune spécialité n'est encore enregistré : contactez un administrateur.
+    </div>
+
+    <!-- ===================== Ajouter un créneau ===================== -->
+    <section class="carte">
+        <h2>Ajouter un créneau</h2>
+        <form th:action="@{/medecin/agenda/creneaux}" method="post">
+            <div class="ligne">
+                <div class="champ">
+                    <label for="dateD">Date précise</label>
+                    <input type="date" id="dateD" name="dateD">
+                </div>
+                <div class="champ">
+                    <label for="jourSemaine">ou chaque semaine le</label>
+                    <select id="jourSemaine" name="jourSemaine">
+                        <option value="">-- Choisir --</option>
+                        <option th:each="j : ${ {'Lundi','Mardi','Mercredi','Jeudi','Vendredi','Samedi','Dimanche'} }"
+                                th:value="${j}" th:text="${j}">Lundi</option>
+                    </select>
+                </div>
+            </div>
+            <div class="ligne">
+                <div class="champ">
+                    <label for="heureDebut">Heure de début</label>
+                    <input type="time" id="heureDebut" name="heureDebut" required>
+                </div>
+                <div class="champ">
+                    <label for="heureFin">Heure de fin</label>
+                    <input type="time" id="heureFin" name="heureFin" required>
+                </div>
+            </div>
+            <div class="ligne">
+                <div class="champ">
+                    <label for="codeLieu">Lieu</label>
+                    <select id="codeLieu" name="codeLieu" required>
+                        <option th:each="l : ${lieux}" th:value="${l.id}"
+                                th:text="${(l.rue ?: '') + ' ' + (l.ville ?: '')}">12 rue de la Paix Paris</option>
+                    </select>
+                </div>
+                <div class="champ">
+                    <label for="codeSpecialiteCreneau">Spécialité</label>
+                    <select id="codeSpecialiteCreneau" name="codeSpecialite" required>
+                        <option th:each="s : ${specialites}" th:value="${s.id}" th:text="${s.nom}">Généraliste</option>
+                    </select>
+                </div>
+            </div>
+            <button type="submit" class="bouton bouton-principal">Ajouter</button>
+        </form>
+    </section>
+
+    <!-- ===================== Créneaux ===================== -->
+    <section class="carte">
+        <h2>Mes créneaux</h2>
+        <p class="vide" th:if="${#lists.isEmpty(creneaux)}">Aucun créneau pour l'instant.</p>
+        <table th:unless="${#lists.isEmpty(creneaux)}">
+            <thead>
+            <tr><th>Quand</th><th>Horaires</th><th>Lieu</th><th>Spécialité</th><th>Action</th></tr>
+            </thead>
+            <tbody>
+            <tr th:each="c : ${creneaux}">
+                <td th:text="${c.dated != null} ? ${#temporals.format(c.dated, 'dd/MM/yyyy')} : ('Chaque ' + ${#strings.toLowerCase(c.joursemaine)})">Chaque lundi</td>
+                <td th:text="${#temporals.format(c.heuredebut, 'HH:mm')} + ' - ' + ${#temporals.format(c.heurefin, 'HH:mm')}">09:00 - 12:00</td>
+                <td th:text="${c.codelieu.ville} ?: '-'">Paris</td>
+                <td th:text="${c.codespe.nom} ?: '-'">Généraliste</td>
+                <td>
+                    <form th:action="@{/medecin/agenda/creneaux/{code}/supprimer(code=${c.id})}" method="post">
+                        <button type="submit" class="bouton bouton-supprimer">Supprimer</button>
+                    </form>
+                </td>
+            </tr>
+            </tbody>
+        </table>
+    </section>
+
+    <!-- ===================== Vacances ===================== -->
+    <section class="carte">
+        <h2>Mes vacances</h2>
+        <p>Pendant vos vacances, aucun rendez-vous ne pourra être pris, même sur vos créneaux hebdomadaires.</p>
+        <form th:action="@{/medecin/agenda/vacances}" method="post">
+            <div class="ligne">
+                <div class="champ">
+                    <label for="debut">Du</label>
+                    <input type="date" id="debut" name="debut" required>
+                </div>
+                <div class="champ">
+                    <label for="fin">Au (inclus)</label>
+                    <input type="date" id="fin" name="fin" required>
+                </div>
+                <div class="champ">
+                    <label for="codeSpecialiteVacances">Spécialité</label>
+                    <select id="codeSpecialiteVacances" name="codeSpecialite" required>
+                        <option th:each="s : ${specialites}" th:value="${s.id}" th:text="${s.nom}">Généraliste</option>
+                    </select>
+                </div>
+            </div>
+            <button type="submit" class="bouton bouton-principal">Ajouter des vacances</button>
+        </form>
+
+        <p class="vide" th:if="${#lists.isEmpty(vacances)}">Aucune période de vacances.</p>
+        <table th:unless="${#lists.isEmpty(vacances)}">
+            <thead>
+            <tr><th>Du</th><th>Au</th><th>Action</th></tr>
+            </thead>
+            <tbody>
+            <tr th:each="v : ${vacances}">
+                <td th:text="${#temporals.format(v.datedebut, 'dd/MM/yyyy')}">01/08/2027</td>
+                <td th:text="${#temporals.format(v.datefin, 'dd/MM/yyyy')}">15/08/2027</td>
+                <td>
+                    <form th:action="@{/medecin/agenda/vacances/{code}/supprimer(code=${v.id})}" method="post">
+                        <button type="submit" class="bouton bouton-supprimer">Supprimer</button>
+                    </form>
+                </td>
+            </tr>
+            </tbody>
+        </table>
+    </section>
+</main>
+
+</body>
+</html>

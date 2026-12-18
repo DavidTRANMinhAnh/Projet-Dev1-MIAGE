@@ -9,8 +9,8 @@
       - erreur           : String facultatif, message d'erreur général
 
     Champs d'un DisponibiliteDto :
-      code (String), dateD (LocalDate), jourSemaine (String), heureDebut (LocalTime),
-      heureFin (LocalTime), codePatient (String)
+      code (Integer), dateD (LocalDate), jourSemaine (String), heureDebut (LocalTime),
+      heureFin (LocalTime). Le patient est celui qui est connecté.
 -->
 <html lang="fr" xmlns:th="http://www.thymeleaf.org">
 <head>
@@ -18,9 +18,12 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Mes disponibilités - DoctoPasLibre</title>
     <!-- @{...} construit l'URL à partir de la racine de l'application -->
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap">
+    <link rel="stylesheet" th:href="@{/css/entete.css}">
     <link rel="stylesheet" th:href="@{/css/disponibilites.css}">
 </head>
 <body>
+<header th:replace="~{fragments/entete :: entete}"></header>
 
 <main class="conteneur">
 
@@ -32,7 +35,7 @@
 
     <!-- ===================== Formulaire d'ajout / de modification ===================== -->
     <!-- "enModification" est vrai quand le DTO a déjà un code (page ouverte par /modifier/{code}) -->
-    <section class="carte" th:with="enModification=${disponibiliteDto.code != null and !#strings.isEmpty(disponibiliteDto.code)}">
+    <section class="carte" th:with="enModification=${disponibiliteDto.code != null}">
         <h2 th:text="${enModification} ? 'Modifier le créneau' : 'Ajouter un créneau'">Ajouter un créneau</h2>
 
         <!--
@@ -44,15 +47,6 @@
 
             <!-- Code de la disponibilité : vide pour un ajout, rempli pour une modification -->
             <input type="hidden" th:field="*{code}">
-
-            <div class="ligne">
-                <!-- Code du patient : temporaire, en attendant la connexion (il viendra alors de la session) -->
-                <div class="champ">
-                    <label for="codePatient">Code patient</label>
-                    <input type="text" th:field="*{codePatient}">
-                    <span class="erreur-champ" th:if="${#fields.hasErrors('codePatient')}" th:errors="*{codePatient}"></span>
-                </div>
-            </div>
 
             <div class="ligne">
                 <!-- Date précise du créneau -->

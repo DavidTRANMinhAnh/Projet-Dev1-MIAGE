@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<!-- Espace médecin (EspaceController, GET /medecin). Réservé au rôle MEDECIN. -->
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Mon espace médecin - DoctoPasLibre</title>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap">
+    <link rel="stylesheet" th:href="@{/css/entete.css}">
+    <link rel="stylesheet" th:href="@{/css/disponibilites.css}">
+</head>
+<body>
+<header th:replace="~{fragments/entete :: entete}"></header>
+
+<main class="conteneur">
+    <h1>Mon espace médecin</h1>
+
+    <section class="carte">
+        <h2>Mon agenda</h2>
+        <p>Indiquez vos créneaux de consultation et vos vacances.</p>
+        <a class="bouton bouton-principal" th:href="@{/medecin/agenda}">Gérer mon agenda</a>
+    </section>
+
+</main>
+
+</body>
+</html>

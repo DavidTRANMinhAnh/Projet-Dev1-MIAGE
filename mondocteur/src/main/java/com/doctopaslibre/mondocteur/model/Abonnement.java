@@ -8,6 +8,7 @@ package com.doctopaslibre.mondocteur.model;
  * À compléter avec l'équipe si d'autres abonnements existent.
  */
 public enum Abonnement {
+    SANTE,      // Gratuit : abonnement d'un patient à sa création (prototype)
     SANTE_PLUS;
 
     /**

@@ -48,6 +48,8 @@ h2 {
     border: 1px solid #d9e6e6;
     border-radius: 8px;
     padding: 20px;
+    /* Un tableau trop large défile dans la carte au lieu d'en déborder */
+    overflow-x: auto;
     margin-bottom: 20px;
 }
 
@@ -157,10 +159,14 @@ a.bouton {
 }
 
 /* Boutons Modifier et Supprimer côte à côte */
+/* Pas de display:flex sur la cellule : un <td> en flex sort de la grille du tableau */
 .actions {
-    display: flex;
-    gap: 8px;
-    align-items: center;
+    white-space: nowrap;
+}
+.actions > * {
+    display: inline-block;
+    vertical-align: middle;
+    margin-right: 8px;
 }
 
 .bouton-modifier {
@@ -179,4 +185,13 @@ a.bouton {
 .vide {
     color: var(--gris);
     font-style: italic;
+}
+
+/* Message de confirmation après une action */
+.succes {
+    background: #e6f6f2;
+    color: #0d4f47;
+    padding: 12px 16px;
+    border-radius: 4px;
+    margin-bottom: 20px;
 }

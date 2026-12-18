@@ -1,0 +1,108 @@
+/* =========================================================
+   En-tête commun (templates/fragments/entete.html) et boutons .btn.
+   Chargé par toutes les pages qui affichent l'en-tête.
+   ========================================================= */
+
+:root {
+    --vert: #0f6b5e;
+    --vert-fonce: #0d4f47;
+    --corail: #f26b5b;
+    --texte-doux: #5b6573;
+    --bordure: #e5e9ee;
+}
+
+/* ---------- Boutons ---------- */
+.btn {
+    display: inline-block;
+    padding: 10px 22px;
+    border-radius: 999px;
+    font-weight: 600;
+    font-size: 15px;
+    border: 2px solid transparent;
+    cursor: pointer;
+    transition: opacity .15s;
+    white-space: nowrap;
+    text-decoration: none;
+    font-family: inherit;
+}
+.btn:hover { opacity: .88; }
+.btn-plein { background: var(--vert); color: #fff; }
+.btn-contour { border-color: var(--vert); color: var(--vert); background: #fff; }
+.btn-corail { background: var(--corail); color: #fff; }
+.btn-blanc { background: #fff; color: var(--vert-fonce); }
+
+/* ---------- En-tête ---------- */
+.entete {
+    border-bottom: 1px solid var(--bordure);
+    background: #fff;
+    font-family: "Inter", -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+    line-height: 1.5;
+}
+.entete, .entete * { box-sizing: border-box; }
+/* :not(.btn) : sinon cette règle, plus spécifique, écrase la couleur des boutons .btn-plein / .btn-contour */
+.entete a:not(.btn) { color: inherit; text-decoration: none; }
+/* Annule la largeur des .conteneur propres à chaque page */
+.entete .conteneur {
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 0 24px;
+    display: flex;
+    align-items: center;
+    gap: 32px;
+    height: 72px;
+}
+.logo {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-weight: 800;
+    font-size: 22px;
+    color: var(--vert);
+}
+.entete .logo { color: var(--vert); }
+.logo-icone {
+    width: 46px;
+    height: 40px;
+}
+.logo .pas { color: var(--corail); }
+.menu {
+    margin-left: auto;
+    display: flex;
+    gap: 36px;
+    font-weight: 500;
+    font-size: 15px;
+    white-space: nowrap;
+}
+.menu a:hover { color: var(--vert); }
+.compte {
+    display: flex;
+    align-items: center;
+    margin: 0;
+    gap: 12px;
+    padding-left: 20px;
+    border-left: 1px solid var(--bordure);
+    white-space: nowrap;
+}
+/* Pas de menu (médecin, modérateur, laboratoire) : le compte reste à droite */
+.logo + .compte { margin-left: auto; }
+.compte .connecte {
+    font-size: 14px;
+    color: var(--texte-doux);
+}
+
+/* Bandeau urgences, sous l'en-tête, sur toutes les pages */
+.bandeau-urgence {
+    margin: 0;
+    padding: 8px 24px;
+    background: #fdeeea;
+    color: #b3261e;
+    border-top: 1px solid var(--bordure);
+    text-align: center;
+    font-size: 14px;
+    font-weight: 500;
+}
+
+@media (max-width: 900px) {
+    .menu { display: none; }
+    .compte { margin-left: auto; border: none; }
+}

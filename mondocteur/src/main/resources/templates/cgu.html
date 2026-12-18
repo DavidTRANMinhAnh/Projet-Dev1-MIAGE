@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<!--
+    Conditions générales d'utilisation (InscriptionController, GET /cgu).
+    TEXTE PROVISOIRE : à remplacer par la version validée par l'équipe / le juriste.
+-->
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Conditions générales d'utilisation - DoctoPasLibre</title>
+    <link rel="icon" type="image/svg+xml" th:href="@{/img/logo.svg}">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap">
+    <link rel="stylesheet" th:href="@{/css/entete.css}">
+    <link rel="stylesheet" th:href="@{/css/disponibilites.css}">
+</head>
+<body>
+<header th:replace="~{fragments/entete :: entete}"></header>
+
+<main class="conteneur">
+    <h1>Conditions générales d'utilisation</h1>
+    <p class="intro">Version provisoire, en cours de rédaction.</p>
+
+    <section class="carte">
+        <h2>1. Objet</h2>
+        <p>DoctoPasLibre met en relation des patients et des professionnels de santé pour la prise de rendez-vous en ligne.
+            L'utilisation du service implique l'acceptation des présentes conditions.</p>
+
+        <h2>2. Compte</h2>
+        <p>Les informations fournies à l'inscription doivent être exactes. L'utilisateur garde son mot de passe secret.
+            Les comptes professionnels peuvent être vérifiés (numéro RPPS) et suspendus en cas d'information inexacte.</p>
+
+        <h2>3. Urgences</h2>
+        <p>DoctoPasLibre n'est pas un service d'urgence. En cas d'urgence, appelez le 15 ou le 112.</p>
+
+        <h2>4. Données personnelles</h2>
+        <p>Les données sont hébergées en Europe et traitées conformément au RGPD.
+            Chaque utilisateur peut demander l'accès, la rectification ou la suppression de ses données.</p>
+    </section>
+</main>
+
+</body>
+</html>

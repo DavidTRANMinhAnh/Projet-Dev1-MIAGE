@@ -20,9 +20,9 @@ public class DisponibiliteDto {
 
     /**
      * Identifiant du créneau (colonne "code").
-     * Il est généré par le service (UUID) au moment de l'enregistrement.
+     * Vide pour un nouveau créneau ; le service calcule alors le code suivant (plus grand code + 1).
      */
-    private String code;
+    private Integer code;
 
     /**
      * Date précise du créneau (facultative).
@@ -54,13 +54,6 @@ public class DisponibiliteDto {
     private LocalTime heureFin;
 
     /**
-     * Code du patient Santé+ à qui appartient ce créneau (colonne "code_1").
-     * En attendant l'authentification, il est saisi dans le formulaire.
-     */
-    @NotNull(message = "Le code patient est obligatoire")
-    private String codePatient;
-
-    /**
      * Constructeur vide : obligatoire pour que Spring puisse créer l'objet
      * et le remplir avec les valeurs du formulaire.
      */
@@ -69,11 +62,11 @@ public class DisponibiliteDto {
 
     // ----- Getters et setters (utilisés par Spring et Thymeleaf) -----
 
-    public String getCode() {
+    public Integer getCode() {
         return code;
     }
 
-    public void setCode(String code) {
+    public void setCode(Integer code) {
         this.code = code;
     }
 
@@ -107,13 +100,5 @@ public class DisponibiliteDto {
 
     public void setHeureFin(LocalTime heureFin) {
         this.heureFin = heureFin;
-    }
-
-    public String getCodePatient() {
-        return codePatient;
-    }
-
-    public void setCodePatient(String codePatient) {
-        this.codePatient = codePatient;
     }
 }
