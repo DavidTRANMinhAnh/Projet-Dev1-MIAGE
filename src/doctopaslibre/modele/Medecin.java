@@ -1,8 +1,11 @@
 package doctopaslibre.modele;
 
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.Date;
+import java.util.EnumSet;
 import java.util.List;
+import java.util.Set;
 
 
 /**
@@ -18,7 +21,33 @@ public class Medecin extends Utilisateur
 	 * Propriétés.
 	 */
 	private String numeroRPPS;		// Numéro RPPS (11 chiffres).
-	private String politique;		// Politique d'annulation (US.M.3).
+	private String politique;		// Politique d'annulation (US.M.3), sous forme de texte : affichée aux patients avant la réservation.
+
+	/*----- US.M.3 : la règle d'annulation (type et délai) -----*/
+	// DÉCISION SANS ACCORD : TOUT EST AJOUTÉ DIRECTEMENT DANS Medecin (PAS DE NOUVEAU FICHIER NI DE NOUVELLE CLASSE). AVANT : IL N'Y AVAIT QUE LE TEXTE "politique".
+	// ON GARDE LE TEXTE POUR NE RIEN CASSER CHEZ LES AUTRES (getPolitique() renvoie toujours un String).
+	// DÉCISION SANS ACCORD : LE TYPE EST UN ENUM, COMME StatutVerification CHEZ HIBA. AVANT : RIEN (J'AVAIS D'ABORD UTILISÉ DES NUMÉROS 0, 1, 2).
+	public enum TypeAnnulation
+		{
+		AUCUNE,			// Pas de règle choisie : rien ne se passe quand un patient annule.
+		BLOCAGE,		// Le patient qui annule trop tard ne peut plus réserver en ligne avec ce médecin : il doit l'appeler.
+		SEANCE_DUE		// Le patient qui annule trop tard reçoit une facture par e-mail (aucun paiement sur la plateforme).
+		}
+
+	private TypeAnnulation typeAnnulation = TypeAnnulation.AUCUNE;		// La règle choisie par le médecin (au départ : AUCUNE).
+	private int delaiAnnulationHeures;			// Nombre d'heures avant le rendez-vous. Exemple : 24 = la règle s'applique si le patient annule à moins de 24 h.
+
+	/*----- US.SP.CHIR.1 : le type de chirurgie -----*/
+	// DÉCISION SANS ACCORD : ON SUIT LA MÉTHODE DE US.M.3 : UN ENUM ÉCRIT DANS Medecin, PAS DE NOUVELLE CLASSE. AVANT : RIEN.
+	// DÉCISION SANS ACCORD : LES TYPES SONT UN CHOIX DANS Medecin ET NON DES CLASSES COMME ChirurgienCardiaque DE LA BRANCHE DE SYLVAIN. AVANT : RIEN DANS LE UML DE L'ÉQUIPE.
+	public enum TypeChirurgie
+		{
+		ORTHOPEDIQUE,	// Le médecin est référencé en chirurgie orthopédique.
+		CARDIAQUE		// Le médecin est référencé en chirurgie cardiaque.
+		}
+
+	// "ou les deux" : on garde un ensemble, donc 0, 1 ou 2 types. Vide = le médecin n'est pas référencé comme chirurgien.
+	private final Set<TypeChirurgie> typesChirurgie = EnumSet.noneOf(TypeChirurgie.class);
 
 	/*----- Un compte médecin est toujours créé "en attente" -----*/
 	private StatutVerification statutVerification = StatutVerification.EN_ATTENTE;
@@ -135,16 +164,139 @@ public class Medecin extends Utilisateur
 		// A définir plus tard (US.M.2, Sylvain).
 		}
 
-	/*----- US.M.3 -----*/
+	/*----- US.M.3 : politique d'annulation -----*/
+	// Version du UML de l'équipe : laissée telle quelle (vide). On utilise la version ci-dessous, avec un type et un délai.
 	public void definirPolitiqueAnnulation (String politique)
 		{
 		// A définir plus tard (US.M.3, Assia).
 		}
 
-	/*----- US.M.4 -----*/
+	// Le médecin choisit sa règle (TypeAnnulation.BLOCAGE ou TypeAnnulation.SEANCE_DUE) et son délai d'annulation.
+	// DÉCISION SANS ACCORD : MÉTHODE AJOUTÉE (MÊME NOM, AUTRES PARAMÈTRES). AVANT : IL N'Y AVAIT QUE LA VERSION (String) CI-DESSOUS, VIDE.
+	// DÉCISION SANS ACCORD : UN TYPE VIDE (null), AUCUNE OU UN DÉLAI NÉGATIF EST IGNORÉ EN SILENCE (LA RÈGLE PRÉCÉDENTE RESTE). AVANT : RIEN.
+	// LE TEXTE À AFFICHER AUX PATIENTS EST MIS À JOUR EN MÊME TEMPS ("politique affichée avant réservation").
+	public void definirPolitiqueAnnulation (TypeAnnulation type, int delaiHeures)
+		{
+		if (type == null || type == TypeAnnulation.AUCUNE || delaiHeures < 0)
+			return;
+
+		this.typeAnnulation = type;
+		this.delaiAnnulationHeures = delaiHeures;
+
+		if (type == TypeAnnulation.BLOCAGE)
+			this.politique = "Blocage de la réservation en ligne si annulation moins de " + delaiHeures + " h avant le rendez-vous : il faudra appeler le médecin";
+		else
+			this.politique = "Séance due si annulation moins de " + delaiHeures + " h avant le rendez-vous : une facture sera envoyée par e-mail (aucun paiement sur la plateforme)";
+		}
+
+	public TypeAnnulation getTypeAnnulation () { return this.typeAnnulation; }
+	public int getDelaiAnnulationHeures () { return this.delaiAnnulationHeures; }
+
+	// La règle s'applique-t-elle à une annulation faite "heuresAvantRdv" heures avant le rendez-vous ?
+	// DÉCISION SANS ACCORD : ELLE S'APPLIQUE SI L'ANNULATION EST STRICTEMENT PLUS TARDIVE QUE LE DÉLAI (<). AVANT : AUCUNE RÈGLE ÉCRITE.
+	// EXEMPLE : DÉLAI 24 H, ANNULATION À 24 H PILE = NON APPLIQUÉE. SANS RÈGLE DÉFINIE : JAMAIS APPLIQUÉE.
+	public boolean politiqueEstAppliquee (int heuresAvantRdv)
+		{
+		return this.typeAnnulation != TypeAnnulation.AUCUNE && heuresAvantRdv < this.delaiAnnulationHeures;
+		}
+
+	// Séance due : prépare le courrier (e-mail) qui déclenche l'envoi de la facture au patient.
+	// DÉCISION SANS ACCORD : MÉTHODE AJOUTÉE. ELLE RENVOIE LE TEXTE DU COURRIER, ELLE N'ENVOIE RIEN ELLE-MÊME
+	// (IL N'Y A PAS DE SERVICE D'E-MAIL DANS LE PROJET) : C'EST À LA TÂCHE QUI ANNULE (US.P.S.10) DE L'ENVOYER. AVANT : RIEN.
+	// Renvoie null si la règle est un blocage, si elle ne s'applique pas ou s'il n'y a pas de patient.
+	public String courrierFactureSeanceDue (Patient patient, int heuresAvantRdv)
+		{
+		if (patient == null || this.typeAnnulation != TypeAnnulation.SEANCE_DUE || !this.politiqueEstAppliquee(heuresAvantRdv))
+			return null;
+
+		return "À : " + patient.getAdressemail() + "\n"
+			+ "Objet : Facture pour une séance annulée tardivement\n"
+			+ "Bonjour " + patient.getPrenom() + " " + patient.getNom() + ",\n"
+			+ "Vous avez annulé votre rendez-vous avec le Dr " + this.getNom() + " moins de " + this.delaiAnnulationHeures + " h avant l'heure prévue.\n"
+			+ "Selon la politique d'annulation de ce médecin, la séance est due : une facture est jointe à ce courrier.\n"
+			+ "Le paiement se fait en dehors de la plateforme.";
+		}
+
+	/*----- US.SP.CHIR.1 : type de chirurgie -----*/
+	// DÉCISION SANS ACCORD : ON NE VÉRIFIE PAS QUE LA SPÉCIALITÉ "CHIRURGIEN" EST ACTIVÉE, CAR Specialite EST ENCORE VIDE (US.M.1 / US.M.2). AVANT : RIEN.
+
+	/*----- Le médecin choisit son ou ses types (aucun, un ou les deux). Remplace le choix précédent. Les null sont ignorés. -----*/
+	public void definirTypesChirurgie (TypeChirurgie... types)
+		{
+		this.typesChirurgie.clear();
+
+		if (types == null)
+			return;
+
+		for (TypeChirurgie t : types)
+			if (t != null)
+				this.typesChirurgie.add(t);
+		}
+
+	/*----- Retourne les types choisis (copie en lecture seule) -----*/
+	public Set<TypeChirurgie> getTypesChirurgie ()
+		{
+		Set<TypeChirurgie> copie = EnumSet.noneOf(TypeChirurgie.class);
+		copie.addAll(this.typesChirurgie);
+
+		return Collections.unmodifiableSet(copie);
+		}
+
+	/*----- Le médecin est-il référencé dans ce type de chirurgie ? -----*/
+	public boolean estReferenceEn (TypeChirurgie type)
+		{
+		return type != null && this.typesChirurgie.contains(type);
+		}
+
+	/*----- Filtre pour la recherche (US.P.S.7) : ne garde que les médecins référencés dans ce type. type null : aucun résultat -----*/
+	// DÉCISION SANS ACCORD : CE FILTRE EST UNE MÉTHODE static DE Medecin, QUE LA RECHERCHE DE SYLVAIN (rechercherPraticien) POURRA APPELER. AVANT : RIEN.
+	public static List<Medecin> filtrerParTypeChirurgie (List<Medecin> medecins, TypeChirurgie type)
+		{
+		List<Medecin> resultat = new ArrayList<>();
+
+		if (medecins == null || type == null)
+			return resultat;
+
+		for (Medecin m : medecins)
+			if (m != null && m.estReferenceEn(type))
+				resultat.add(m);
+
+		return resultat;
+		}
+
+	/*----- US.M.4 : dépôt des diplômes -----*/
+	// Le médecin dépose un diplôme (PDF ou image).
+	// DÉCISION SANS ACCORD : AVANT : CORPS VIDE ("A définir plus tard"). LA SIGNATURE NE CHANGE PAS.
+	// DÉCISION SANS ACCORD : UN FICHIER AU MAUVAIS FORMAT, OU DÉJÀ DÉPOSÉ, EST IGNORÉ EN SILENCE (AUCUN MESSAGE).
+	// DÉCISION SANS ACCORD : SI LE MÉDECIN ÉTAIT REFUSÉ, UN NOUVEAU DÉPÔT LE REMET « EN ATTENTE »
+	// (SANS ÇA, UN MÉDECIN REFUSÉ NE POURRAIT JAMAIS ÊTRE REVÉRIFIÉ). AVANT : RIEN N'ÉTAIT PRÉVU.
 	public void deposerDiplome (Document diplome)
 		{
-		// A définir plus tard (US.M.4, Assia).
+		if (diplome == null || this.diplomes.contains(diplome))
+			return;
+
+		if (!Medecin.formatDiplomeAccepte(diplome.getLien()))
+			return;
+
+		this.diplomes.add(diplome);
+
+		if (this.statutVerification == StatutVerification.REFUSE)
+			{
+			this.statutVerification = StatutVerification.EN_ATTENTE;
+			this.motifRefus = null;
+			}
+		}
+
+	// Le fichier est-il un PDF ou une image ? (critère de la carte M.4)
+	// static : s'appelle sans créer de médecin. toLowerCase : ".PDF" et ".pdf" sont acceptés pareil.
+	// DÉCISION SANS ACCORD : MÉTHODE AJOUTÉE DANS Medecin POUR NE PAS CRÉER DE NOUVELLE CLASSE. AVANT : ELLE N'EXISTAIT PAS.
+	private static boolean formatDiplomeAccepte (String lien)
+		{
+		if (lien == null)
+			return false;
+
+		String n = lien.toLowerCase();
+		return n.endsWith(".pdf") || n.endsWith(".png") || n.endsWith(".jpg") || n.endsWith(".jpeg");
 		}
 
 	/*----- US.M.9 -----*/

@@ -1,6 +1,7 @@
 package doctopaslibre.modele;
 
 import java.util.ArrayList;
+import java.util.Date;
 import java.util.List;
 
 
@@ -149,10 +150,41 @@ public class Patient extends Utilisateur
 		}
 
 	/*----- US.P.S.9 : historique -----*/
+	// DÉCISION SANS ACCORD : LA LISTE EST TRIÉE DU PLUS RÉCENT AU PLUS ANCIEN (LES À VENIR EN PREMIER). LES RENDEZ-VOUS SANS DATE SONT À LA FIN. AVANT : LISTE VIDE.
+	// DÉCISION SANS ACCORD : ON RETOURNE UNE COPIE : MODIFIER LA LISTE REÇUE NE CHANGE PAS L'HISTORIQUE. AVANT : RIEN.
+	// Chaque rendez-vous donne date, praticien, motif et statut avec resume().
 	public List<RendezVous> consulterHistoriqueRdv ()
 		{
-		// A définir plus tard (US.P.S.9, Assia).
-		return new ArrayList<>();
+		List<RendezVous> historique = new ArrayList<>();
+
+		for (RendezVous r : this.rendezVous)
+			if (r != null)
+				historique.add(r);
+
+		historique.sort((a, b) -> comparerRecentDabord(a, b));
+
+		return historique;
+		}
+
+	/*----- Compare deux rendez-vous : le plus récent d'abord, sans date à la fin -----*/
+	private static int comparerRecentDabord (RendezVous a, RendezVous b)
+		{
+		Date da = (a.getCreneau() == null) ? null : a.getCreneau().getDateR();
+		Date db = (b.getCreneau() == null) ? null : b.getCreneau().getDateR();
+
+		if (da == null && db == null)
+			return 0;
+		if (da == null)
+			return 1;
+		if (db == null)
+			return -1;
+
+		int ordre = db.compareTo(da);
+
+		if (ordre == 0 && a.getCreneau().getHeureD() != null && b.getCreneau().getHeureD() != null)
+			ordre = b.getCreneau().getHeureD().compareTo(a.getCreneau().getHeureD());
+
+		return ordre;
 		}
 
 	/*----- US.P.S.12 : noter un praticien -----*/
