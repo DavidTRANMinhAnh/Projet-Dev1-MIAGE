@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<!--
+    Politique d'annulation (MedecinProfilController, GET /medecin/politique). Réservé au rôle MEDECIN. US.M.3.
+    Données : medecin (Medecin connecté), succes / erreur (facultatifs).
+    Le texte de la politique est affiché aux patients avant la réservation.
+-->
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Ma politique d'annulation - DoctoPasLibre</title>
+    <link rel="icon" type="image/svg+xml" th:href="@{/img/logo.svg}">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap">
+    <link rel="stylesheet" th:href="@{/css/entete.css}">
+    <link rel="stylesheet" th:href="@{/css/disponibilites.css}">
+</head>
+<body>
+<header th:replace="~{fragments/entete :: entete}"></header>
+
+<main class="conteneur">
+    <h1>Ma politique d'annulation</h1>
+    <div class="succes" th:if="${succes}" th:text="${succes}">Message de succès</div>
+    <div class="alerte" th:if="${erreur}" th:text="${erreur}">Message d'erreur</div>
+
+    <section class="carte">
+        <h2>Règle actuelle</h2>
+        <p class="vide" th:if="${medecin.typeAnnulation.name() == 'AUCUNE'}">Aucune règle choisie : rien ne se passe quand un patient annule.</p>
+        <p th:unless="${medecin.typeAnnulation.name() == 'AUCUNE'}">
+            Texte affiché aux patients avant la réservation :<br>
+            <strong th:text="${medecin.politique}">Blocage de la réservation en ligne si annulation moins de 24 h avant le rendez-vous</strong>
+        </p>
+    </section>
+
+    <section class="carte">
+        <h2>Choisir ma règle</h2>
+        <form th:action="@{/medecin/politique}" method="post">
+            <div class="ligne">
+                <div class="champ">
+                    <label for="type">Si le patient annule trop tard</label>
+                    <select id="type" name="type" required>
+                        <option value="">-- Choisir --</option>
+                        <option value="BLOCAGE" th:selected="${medecin.typeAnnulation.name() == 'BLOCAGE'}">
+                            Blocage : il ne peut plus réserver en ligne et doit m'appeler</option>
+                        <option value="SEANCE_DUE" th:selected="${medecin.typeAnnulation.name() == 'SEANCE_DUE'}">
+                            Séance due : il reçoit une facture par e-mail (aucun paiement sur la plateforme)</option>
+                    </select>
+                </div>
+                <div class="champ">
+                    <label for="delai">Délai (heures avant le rendez-vous)</label>
+                    <input type="number" id="delai" name="delai" min="0" required
+                           th:value="${medecin.typeAnnulation.name() == 'AUCUNE'} ? '' : ${medecin.delaiAnnulationHeures}">
+                </div>
+            </div>
+            <button type="submit" class="bouton bouton-principal">Enregistrer</button>
+        </form>
+    </section>
+
+    <a class="bouton" th:href="@{/medecin}">Retour à mon espace</a>
+</main>
+
+</body>
+</html>

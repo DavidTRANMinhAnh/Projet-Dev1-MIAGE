@@ -11,6 +11,7 @@ import org.junit.jupiter.api.Test;
 import com.doctopaslibre.mondocteur.entity.Pratique;
 import com.doctopaslibre.mondocteur.entity.PratiqueId;
 import com.doctopaslibre.mondocteur.entity.Specialite;
+import com.doctopaslibre.mondocteur.entity.Patient;
 import com.doctopaslibre.mondocteur.entity.Utilisateur;
 import com.doctopaslibre.mondocteur.model.planification.Coordonnees;
 import com.doctopaslibre.mondocteur.model.planification.Intervalle;
@@ -18,7 +19,7 @@ import com.doctopaslibre.mondocteur.model.planification.Intervalle;
 class ParcoursTest {
 
     private ProfilPatient createPatient() {
-        Utilisateur utilisateur = new Utilisateur();
+        Utilisateur utilisateur = new Patient();
         utilisateur.setId(1);
         return new ProfilPatient(utilisateur, new Coordonnees(43.6045, 1.4440), null);
     }

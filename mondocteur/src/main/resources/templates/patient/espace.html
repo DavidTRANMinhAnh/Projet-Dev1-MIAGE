@@ -17,8 +17,15 @@
 
     <section class="carte">
         <h2>Mes disponibilités</h2>
-        <p>Indiquez quand vous êtes disponible pour un rendez-vous (abonnement Patient+).</p>
+        <p>Indiquez quand vous êtes disponible pour un rendez-vous (abonnement Santé+).</p>
+        <p class="vide" th:unless="${santePlus}">Réservé aux abonnés Santé+.</p>
         <a class="bouton bouton-principal" th:href="@{/patient/disponibilites}">Gérer mes disponibilités</a>
+    </section>
+
+    <section class="carte">
+        <h2>Mes rendez-vous</h2>
+        <p>Historique de vos rendez-vous passés, à venir et annulés.</p>
+        <a class="bouton bouton-principal" th:href="@{/patient/historique}">Voir mon historique</a>
     </section>
 
 </main>

@@ -37,6 +37,16 @@ public class Lieu {
     @Column(name = "distancedepacement_", length = 50)
     private String distancedepacement;
 
+    /** Distance en km (Haversine) entre ce lieu et un point GPS (diagramme UML). */
+    public double distanceVers(double latitude, double longitude) {
+        if (this.latitude == null || this.longitude == null) {
+            throw new IllegalStateException("Lieu sans coordonnées GPS");
+        }
+        return new com.doctopaslibre.mondocteur.model.planification.Coordonnees(
+                Double.parseDouble(this.latitude), Double.parseDouble(this.longitude))
+                .distanceKm(new com.doctopaslibre.mondocteur.model.planification.Coordonnees(latitude, longitude));
+    }
+
     public Integer getId() {
         return id;
     }

@@ -19,6 +19,7 @@ import org.junit.jupiter.api.Test;
 import com.doctopaslibre.mondocteur.entity.Pratique;
 import com.doctopaslibre.mondocteur.entity.PratiqueId;
 import com.doctopaslibre.mondocteur.entity.Specialite;
+import com.doctopaslibre.mondocteur.entity.Patient;
 import com.doctopaslibre.mondocteur.entity.Utilisateur;
 import com.doctopaslibre.mondocteur.model.planification.Coordonnees;
 import com.doctopaslibre.mondocteur.model.planification.Disponible;
@@ -55,7 +56,7 @@ class ParcoursPlannerTest {
     }
 
     private ProfilPatient patient(Coordonnees position, Zone zone) {
-        Utilisateur utilisateur = new Utilisateur();
+        Utilisateur utilisateur = new Patient();
         utilisateur.setId(1);
 
         ProfilPatient patient = new ProfilPatient(utilisateur, position, zone);
@@ -218,7 +219,7 @@ class ParcoursPlannerTest {
 
     @Test
     void shouldReturnEmptyWithoutPatientAvailability() {
-        Utilisateur utilisateur = new Utilisateur();
+        Utilisateur utilisateur = new Patient();
         utilisateur.setId(1);
         ProfilPatient noAvailability = new ProfilPatient(utilisateur, TOULOUSE, null);
 
@@ -229,7 +230,7 @@ class ParcoursPlannerTest {
     @Test
     void shouldRefuseSlotStartingBeforePatientAvailability() {
         // Patient available from 10:01 (scenario SC-3.3): the 10:00 slot is refused.
-        Utilisateur utilisateur = new Utilisateur();
+        Utilisateur utilisateur = new Patient();
         utilisateur.setId(1);
         ProfilPatient patient = new ProfilPatient(utilisateur, TOULOUSE, null);
         patient.ajouterDisponibilite(new DisponiblePatient(DayOfWeek.MONDAY,
@@ -260,7 +261,7 @@ class ParcoursPlannerTest {
     @Test
     void shouldNotStartBeforeNow() {
         // The window opens at 07:00 but the clock is 08:00; the patient is available all morning.
-        Utilisateur utilisateur = new Utilisateur();
+        Utilisateur utilisateur = new Patient();
         utilisateur.setId(1);
         ProfilPatient patient = new ProfilPatient(utilisateur, TOULOUSE, null);
         patient.ajouterDisponibilite(new DisponiblePatient(DayOfWeek.MONDAY,
@@ -615,7 +616,7 @@ class ParcoursPlannerTest {
 
         // pat-19: lives in Fronton, 10 km zone, available Monday to Friday 08:00-18:00.
         Coordonnees home = new Coordonnees(43.8395, 1.3896);
-        Utilisateur utilisateur = new Utilisateur();
+        Utilisateur utilisateur = new Patient();
         utilisateur.setId(19);
         ProfilPatient patient = new ProfilPatient(utilisateur, home, new Zone(home, 10));
         for (DayOfWeek day : List.of(DayOfWeek.MONDAY, DayOfWeek.TUESDAY,

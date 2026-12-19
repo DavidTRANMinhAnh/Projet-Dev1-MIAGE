@@ -28,6 +28,11 @@ public class Laboratoire extends Utilisateur {
         return "LAB";
     }
 
+    /** US.LAB.1 : dépôt des résultats d'analyse (diagramme UML). */
+    public void deposerResultats(Document resultats, Patient patient, Medecin prescripteur) {
+        // À définir plus tard (US.LAB.1, hors sprint).
+    }
+
     public String getRaisonSociale() {
         return raisonSociale;
     }

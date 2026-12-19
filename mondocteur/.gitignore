@@ -31,3 +31,6 @@ build/
 
 ### VS Code ###
 .vscode/
+
+### Diplômes déposés par les médecins (US.M.4) ###
+diplomes/

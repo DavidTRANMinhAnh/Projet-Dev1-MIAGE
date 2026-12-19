@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<!--
+    Historique des rendez-vous (HistoriqueRdvController, GET /patient/historique). Réservé au rôle PATIENT. US.P.S.9.
+    Données : rendezvous (List<Rendezvous> du patient connecté, le plus récent d'abord).
+    Les rendez-vous annulés restent dans l'historique.
+-->
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Mes rendez-vous - DoctoPasLibre</title>
+    <link rel="icon" type="image/svg+xml" th:href="@{/img/logo.svg}">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap">
+    <link rel="stylesheet" th:href="@{/css/entete.css}">
+    <link rel="stylesheet" th:href="@{/css/disponibilites.css}">
+</head>
+<body>
+<header th:replace="~{fragments/entete :: entete}"></header>
+
+<main class="conteneur">
+    <h1>Mes rendez-vous</h1>
+    <div class="succes" th:if="${succes}" th:text="${succes}">Message de succès</div>
+    <div class="alerte" th:if="${erreur}" th:text="${erreur}">Message d'erreur</div>
+
+    <section class="carte">
+        <p class="vide" th:if="${#lists.isEmpty(rendezvous)}">Vous n'avez pas encore de rendez-vous.</p>
+        <table th:unless="${#lists.isEmpty(rendezvous)}">
+            <thead>
+            <tr><th>Date</th><th>Praticien</th><th>Motif</th><th>Statut</th></tr>
+            </thead>
+            <tbody>
+            <tr th:each="r : ${rendezvous}">
+                <td th:text="${#temporals.format(r.dater, 'dd/MM/yyyy')} + ' ' + ${#temporals.format(r.heured, 'HH:mm')}">20/12/2026 14:00</td>
+                <td th:text="'Dr ' + ${r.codePersonnelsante.prenom} + ' ' + ${r.codePersonnelsante.nom}">Dr Paul Martin</td>
+                <td th:text="${r.motif != null and !#strings.isEmpty(#strings.trim(r.motif))} ? ${r.motif} : 'motif non précisé'">Contrôle du cœur</td>
+                <td th:text="${r.libelleStatut()}">à venir</td>
+            </tr>
+            </tbody>
+        </table>
+    </section>
+
+    <a class="bouton" th:href="@{/patient}">Retour à mon espace</a>
+</main>
+
+</body>
+</html>

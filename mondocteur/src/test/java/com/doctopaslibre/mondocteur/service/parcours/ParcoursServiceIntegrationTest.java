@@ -27,6 +27,8 @@ import com.doctopaslibre.mondocteur.entity.Lieu;
 import com.doctopaslibre.mondocteur.entity.Pratique;
 import com.doctopaslibre.mondocteur.entity.PratiqueId;
 import com.doctopaslibre.mondocteur.entity.Specialite;
+import com.doctopaslibre.mondocteur.entity.Patient;
+import com.doctopaslibre.mondocteur.entity.Medecin;
 import com.doctopaslibre.mondocteur.entity.Utilisateur;
 import com.doctopaslibre.mondocteur.model.parcours.Recommendation;
 import com.doctopaslibre.mondocteur.repository.DiplomerRepository;
@@ -84,11 +86,11 @@ class ParcoursServiceIntegrationTest {
     void shouldProposeConfirmAndReportTheMissingBookingServiceOnRealData() {
         ParcoursService service = new ParcoursService(donnees, HORLOGE,
                 Optional.empty(), Optional.empty(), Optional.empty());
-        Utilisateur patient = new Utilisateur();
+        Patient patient = new Patient();
         patient.setId(9201);
         patient.setAbonement("SANTE_PLUS");
         utilisateurRepository.save(patient);
-        Utilisateur medecin = new Utilisateur();
+        Utilisateur medecin = new Medecin();
         medecin.setId(9202);
         utilisateurRepository.save(medecin);
         Specialite specialite = new Specialite();
@@ -159,7 +161,7 @@ class ParcoursServiceIntegrationTest {
 
     @Test
     void shouldRefuseAPatientWithoutSantePlusOnRealData() {
-        Utilisateur patient = new Utilisateur();
+        Utilisateur patient = new Patient();
         patient.setId(9211);
         utilisateurRepository.save(patient);
         Specialite specialite = new Specialite();

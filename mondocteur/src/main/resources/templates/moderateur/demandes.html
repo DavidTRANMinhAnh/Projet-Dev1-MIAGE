@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<!--
+    Demandes de vérification (ModerateurController, GET /moderateur/demandes). Réservé au rôle MODERATEUR. US.MOD.1.
+    Données : demandes (Map<Medecin, List<Document>>), succes / erreur (facultatifs).
+    Le modérateur voit seulement les informations du médecin et ses diplômes, jamais de données de santé.
+-->
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Médecins à vérifier - DoctoPasLibre</title>
+    <link rel="icon" type="image/svg+xml" th:href="@{/img/logo.svg}">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap">
+    <link rel="stylesheet" th:href="@{/css/entete.css}">
+    <link rel="stylesheet" th:href="@{/css/disponibilites.css}">
+</head>
+<body>
+<header th:replace="~{fragments/entete :: entete}"></header>
+
+<main class="conteneur">
+    <h1>Médecins à vérifier</h1>
+    <div class="succes" th:if="${succes}" th:text="${succes}">Message de succès</div>
+    <div class="alerte" th:if="${erreur}" th:text="${erreur}">Message d'erreur</div>
+    <p class="intro">Vérifiez chaque diplôme, puis validez le médecin. Un médecin est validé seulement si son RPPS a 11 chiffres
+        et si tous ses diplômes sont vérifiés.</p>
+
+    <section class="carte" th:if="${#maps.isEmpty(demandes)}">
+        <p class="vide">Aucune demande en attente.</p>
+    </section>
+
+    <section class="carte" th:each="demande : ${demandes}" th:with="m=${demande.key}">
+        <h2 th:text="'Dr ' + ${m.prenom} + ' ' + ${m.nom}">Dr Paul Martin</h2>
+        <p>E-mail : <span th:text="${m.adressemail}">dr.martin@mail.fr</span> &middot;
+           RPPS : <span th:text="${m.numeroRpps} ?: 'non renseigné'">10001234567</span></p>
+
+        <table>
+            <thead>
+            <tr><th>Diplôme</th><th>Déposé le</th><th>Vérifié</th><th>Action</th></tr>
+            </thead>
+            <tbody>
+            <tr th:each="d : ${demande.value}">
+                <td><a th:href="@{/moderateur/demandes/diplomes/{id}/fichier(id=${d.id})}" target="_blank" th:text="${d.nom}">doctorat.pdf</a></td>
+                <td th:text="${d.datecreation != null} ? ${#temporals.format(d.datecreation, 'dd/MM/yyyy')} : '-'">19/12/2026</td>
+                <td th:text="${d.estVerifie()} ? 'Oui' : 'Non'">Non</td>
+                <td>
+                    <form th:unless="${d.estVerifie()}" th:action="@{/moderateur/demandes/diplomes/{id}/verifier(id=${d.id})}" method="post">
+                        <button type="submit" class="bouton bouton-modifier">Marquer vérifié</button>
+                    </form>
+                </td>
+            </tr>
+            </tbody>
+        </table>
+
+        <div class="actions">
+            <form th:action="@{/moderateur/demandes/medecins/{code}/valider(code=${m.id})}" method="post">
+                <button type="submit" class="bouton bouton-principal">Valider le médecin</button>
+            </form>
+            <form th:action="@{/moderateur/demandes/medecins/{code}/refuser(code=${m.id})}" method="post">
+                <div class="champ">
+                    <label th:for="'motif' + ${m.id}">Motif du refus (obligatoire)</label>
+                    <input type="text" th:id="'motif' + ${m.id}" name="motif" maxlength="255">
+                </div>
+                <button type="submit" class="bouton bouton-supprimer">Refuser</button>
+            </form>
+        </div>
+    </section>
+
+    <a class="bouton" th:href="@{/moderateur}">Retour à mon espace</a>
+</main>
+
+</body>
+</html>

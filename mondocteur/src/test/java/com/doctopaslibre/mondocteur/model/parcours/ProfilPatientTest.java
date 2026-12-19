@@ -8,6 +8,7 @@ import java.time.LocalTime;
 
 import org.junit.jupiter.api.Test;
 
+import com.doctopaslibre.mondocteur.entity.Patient;
 import com.doctopaslibre.mondocteur.entity.Utilisateur;
 import com.doctopaslibre.mondocteur.model.planification.Coordonnees;
 import com.doctopaslibre.mondocteur.model.planification.Disponible;
@@ -21,7 +22,7 @@ class ProfilPatientTest {
     private static final LocalDateTime MONDAY_9 = LocalDateTime.of(2026, 12, 21, 9, 0);
 
     private Utilisateur utilisateur() {
-        Utilisateur utilisateur = new Utilisateur();
+        Utilisateur utilisateur = new Patient();
         utilisateur.setId(1);
         return utilisateur;
     }

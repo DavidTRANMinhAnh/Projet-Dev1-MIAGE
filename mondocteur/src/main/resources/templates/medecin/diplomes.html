@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<!--
+    Diplômes du médecin (DiplomeController, GET /medecin/diplomes). Réservé au rôle MEDECIN. US.M.4.
+    Données : medecin (Medecin connecté), diplomes (List<Document>), succes / erreur (facultatifs).
+-->
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Mes diplômes - DoctoPasLibre</title>
+    <link rel="icon" type="image/svg+xml" th:href="@{/img/logo.svg}">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap">
+    <link rel="stylesheet" th:href="@{/css/entete.css}">
+    <link rel="stylesheet" th:href="@{/css/disponibilites.css}">
+</head>
+<body>
+<header th:replace="~{fragments/entete :: entete}"></header>
+
+<main class="conteneur">
+    <h1>Mes diplômes</h1>
+    <div class="succes" th:if="${succes}" th:text="${succes}">Message de succès</div>
+    <div class="alerte" th:if="${erreur}" th:text="${erreur}">Message d'erreur</div>
+
+    <section class="carte">
+        <h2>Statut de mon compte</h2>
+        <p th:switch="${medecin.statutVerification?.name()}">
+            <span th:case="'VALIDE'">Validé : vous êtes visible des patients.</span>
+            <span th:case="'REFUSE'">Refusé. Déposez un nouveau diplôme pour demander une nouvelle vérification.</span>
+            <span th:case="*">En attente de vérification par un modérateur.</span>
+        </p>
+        <p th:if="${medecin.motifRefus}">Motif du refus : <strong th:text="${medecin.motifRefus}">Scan illisible</strong></p>
+    </section>
+
+    <section class="carte">
+        <h2>Déposer un diplôme</h2>
+        <p>Formats acceptés : PDF, PNG, JPG ou JPEG. Taille maximale : 5 Mo.</p>
+        <form th:action="@{/medecin/diplomes}" method="post" enctype="multipart/form-data">
+            <div class="champ">
+                <label for="fichier">Fichier</label>
+                <input type="file" id="fichier" name="fichier" accept=".pdf,.png,.jpg,.jpeg" required>
+            </div>
+            <button type="submit" class="bouton bouton-principal">Déposer</button>
+        </form>
+    </section>
+
+    <section class="carte">
+        <h2>Mes diplômes déposés</h2>
+        <p class="vide" th:if="${#lists.isEmpty(diplomes)}">Aucun diplôme déposé pour l'instant.</p>
+        <table th:unless="${#lists.isEmpty(diplomes)}">
+            <thead>
+            <tr><th>Fichier</th><th>Déposé le</th><th>Vérifié</th></tr>
+            </thead>
+            <tbody>
+            <tr th:each="d : ${diplomes}">
+                <td><a th:href="@{/medecin/diplomes/{id}/fichier(id=${d.id})}" target="_blank" th:text="${d.nom}">doctorat.pdf</a></td>
+                <td th:text="${d.datecreation != null} ? ${#temporals.format(d.datecreation, 'dd/MM/yyyy')} : '-'">19/12/2026</td>
+                <td th:text="${d.estVerifie()} ? 'Oui' : 'Pas encore'">Pas encore</td>
+            </tr>
+            </tbody>
+        </table>
+    </section>
+
+    <a class="bouton" th:href="@{/medecin}">Retour à mon espace</a>
+</main>
+
+</body>
+</html>

@@ -20,6 +20,19 @@ public class Specialite {
     @Column(name = "capacitemax")
     private Integer capacitemax;
 
+    // ----- Méthodes du diagramme UML -----
+
+    /** US.M.9 : ce médicament est-il dans le champ de la spécialité ? */
+    public boolean peutPrescrire(Medicament m) {
+        // À définir plus tard : la règle existe dans PrescriptionService.peutPrescrire (lecture en base).
+        return false;
+    }
+
+    /** US.M.9 */
+    public void autoriserMedicament(Medicament m) {
+        // À définir plus tard : ligne Prescrit (PrescritRepository) dans un service.
+    }
+
     public Integer getId() {
         return id;
     }

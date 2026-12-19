@@ -1,8 +1,11 @@
 package com.doctopaslibre.mondocteur.entity;
 
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Objects;
 
 import org.hibernate.annotations.DiscriminatorOptions;
+import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 
 import com.doctopaslibre.mondocteur.model.Role;
 
@@ -149,6 +152,58 @@ public abstract class Utilisateur {
         this.numerocq = numerocq;
     }
 
+    // ----- Méthodes du diagramme UML -----
+
+    /** US.U.NI.3 : vérifie l'email et le mot de passe saisis (la connexion web passe par Spring Security). */
+    public boolean seConnecter(String adressemail, String mdp) {
+        return adressemail != null && mdp != null && this.adressemail != null && this.mdp != null
+                && this.adressemail.equalsIgnoreCase(adressemail.trim())
+                && new BCryptPasswordEncoder().matches(mdp, this.mdp);
+    }
+
+    /** US.U.I.1 : déconnexion. */
+    public void seDeconnecter() {
+        // À définir plus tard (US.U.I.1) : la session est fermée par Spring Security (/logout).
+    }
+
+    /** US.U.NI.4 : mot de passe oublié. */
+    public void reinitialiserMotDePasse() {
+        // À définir plus tard (US.U.NI.4, hors sprint).
+    }
+
+    /** US.U.I.2 : modification du compte. */
+    public void modifierCompte(String adressemail, String mdp) {
+        // À définir plus tard (US.U.I.2) : vérifier dans un service que le nouvel email est libre
+        // (UtilisateurRepository) et hacher le mot de passe avec le PasswordEncoder.
+    }
+
+    /** US.U.I.3 : double authentification. */
+    public void activerDoubleAuthentification() {
+        // À définir plus tard (US.U.I.3, hors sprint).
+    }
+
+    /** US.P.S+.2 / US.M.5 : coordonnées bancaires. */
+    public void renseignerCoordonneesBancaires(String coordonnees) {
+        // À définir plus tard (US.TECH.3) : le prestataire de paiement reçoit les coordonnées
+        // et renvoie un token ; seul ce token est enregistré dans coordonneesBanque.
+    }
+
+    /** Association "écrit" : ajoute un document écrit par l'utilisateur. */
+    public void ecrireDocument(Document doc) {
+        // À définir plus tard : enregistrer une ligne Ecrire (EcrireRepository) dans un service.
+    }
+
+    /** Association "partage" : partage un document avec un autre utilisateur. */
+    public void partagerDocument(Document doc, Utilisateur destinataire) {
+        // À définir plus tard : contrôle des droits puis ligne Partager (PartagerRepository) dans un service.
+    }
+
+    /** Documents écrits et partagés. */
+    public List<Document> consulterDocuments() {
+        // À définir plus tard : lecture via EcrireRepository et PartagerRepository dans un service.
+        return new ArrayList<>();
+    }
+
     // Le mot de passe n'apparaît jamais dans toString (prototype)
     @Override
     public String toString() {
@@ -165,4 +220,5 @@ public abstract class Utilisateur {
     public int hashCode() {
         return Objects.hashCode(id);
     }
+
 }

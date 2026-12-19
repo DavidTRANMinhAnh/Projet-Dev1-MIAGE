@@ -19,8 +19,9 @@ public class Document {
     @Column(name = "nom", length = 50)
     private String nom;
 
-    @Size(max = 50)
-    @Column(name = "lien", length = 50)
+    // Nom du fichier enregistré sur le serveur (diplômes : voir DiplomeService)
+    @Size(max = 255)
+    @Column(name = "lien", length = 255)
     private String lien;
 
     @Column(name = "verifier")
@@ -28,6 +29,16 @@ public class Document {
 
     @Column(name = "datecreation")
     private LocalDate datecreation;
+
+    /** Le document est validé (par un modérateur pour un diplôme). */
+    public void valider() {
+        this.verifier = true;
+    }
+
+    /** Le document a-t-il été vérifié ? (null = jamais vérifié) */
+    public boolean estVerifie() {
+        return Boolean.TRUE.equals(verifier);
+    }
 
     public Integer getId() {
         return id;

@@ -22,6 +22,8 @@ import com.doctopaslibre.mondocteur.entity.Pratique;
 import com.doctopaslibre.mondocteur.entity.PratiqueId;
 import com.doctopaslibre.mondocteur.entity.Rendezvous;
 import com.doctopaslibre.mondocteur.entity.Specialite;
+import com.doctopaslibre.mondocteur.entity.Patient;
+import com.doctopaslibre.mondocteur.entity.Medecin;
 import com.doctopaslibre.mondocteur.entity.Utilisateur;
 import com.doctopaslibre.mondocteur.model.parcours.OffrePraticien;
 import com.doctopaslibre.mondocteur.model.planification.Intervalle;
@@ -63,10 +65,10 @@ class ParcoursDonneesServiceIntegrationTest {
 
     @Test
     void shouldReadOffersAndOccupationFromTheRealRepositories() {
-        Utilisateur medecin = new Utilisateur();
+        Utilisateur medecin = new Medecin();
         medecin.setId(9001);
         utilisateurRepository.save(medecin);
-        Utilisateur patient = new Utilisateur();
+        Utilisateur patient = new Patient();
         patient.setId(9002);
         utilisateurRepository.save(patient);
         Specialite cardio = new Specialite();
@@ -129,7 +131,7 @@ class ParcoursDonneesServiceIntegrationTest {
 
     @Test
     void shouldReadVerificationFromTheRealDiplomaDocuments() {
-        Utilisateur medecin = new Utilisateur();
+        Utilisateur medecin = new Medecin();
         medecin.setId(9101);
         utilisateurRepository.save(medecin);
         Document document = new Document();

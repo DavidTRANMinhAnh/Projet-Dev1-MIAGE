@@ -114,7 +114,9 @@ public class ParcoursService {
 
         ProfilPatient profil = donnees.construireProfilPatient(patientId, position, zonePreferee);
         // A missing subscription is never treated as eligible.
-        if (!Abonnement.SANTE_PLUS.correspond(profil.getUtilisateur().getAbonement())) {
+        // Only a Patient has a subscription: any other account is never Santé+.
+        if (!(profil.getUtilisateur() instanceof com.doctopaslibre.mondocteur.entity.Patient p)
+                || !Abonnement.SANTE_PLUS.correspond(p.getAbonement())) {
             return refus(PropositionParcours.Statut.NON_SANTE_PLUS);
         }
 

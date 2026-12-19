@@ -27,6 +27,7 @@ import com.doctopaslibre.mondocteur.entity.Pratique;
 import com.doctopaslibre.mondocteur.entity.PratiqueId;
 import com.doctopaslibre.mondocteur.entity.Rendezvous;
 import com.doctopaslibre.mondocteur.entity.Specialite;
+import com.doctopaslibre.mondocteur.entity.Patient;
 import com.doctopaslibre.mondocteur.entity.Utilisateur;
 import com.doctopaslibre.mondocteur.model.parcours.DemandeParcours;
 import com.doctopaslibre.mondocteur.model.parcours.OffrePraticien;
@@ -140,7 +141,7 @@ class Sc37RegressionTest {
     // ------------------------------------------------------------------ fixtures
 
     private static Utilisateur utilisateur(int id) {
-        Utilisateur u = new Utilisateur();
+        Utilisateur u = new Patient();
         u.setId(id);
         return u;
     }

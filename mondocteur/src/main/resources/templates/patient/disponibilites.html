@@ -33,6 +33,13 @@
     <!-- Message d'erreur général : affiché seulement si le contrôleur a mis "erreur" dans le modèle -->
     <div class="alerte" th:if="${erreur}" th:text="${erreur}">Message d'erreur</div>
 
+    <!-- Patient sans abonnement Santé+ : message à la place du formulaire et de la liste -->
+    <section class="carte" th:unless="${santePlus}">
+        <div class="alerte">Cette fonctionnalité est réservée aux abonnés Santé+.
+            Prenez l'abonnement Santé+ pour indiquer vos disponibilités.</div>
+    </section>
+
+    <th:block th:if="${santePlus}">
     <!-- ===================== Formulaire d'ajout / de modification ===================== -->
     <!-- "enModification" est vrai quand le DTO a déjà un code (page ouverte par /modifier/{code}) -->
     <section class="carte" th:with="enModification=${disponibiliteDto.code != null}">
@@ -141,6 +148,7 @@
             </tbody>
         </table>
     </section>
+    </th:block>
 
 </main>
 

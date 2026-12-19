@@ -34,6 +34,7 @@ import org.junit.jupiter.api.Test;
 import com.doctopaslibre.mondocteur.entity.Pratique;
 import com.doctopaslibre.mondocteur.entity.PratiqueId;
 import com.doctopaslibre.mondocteur.entity.Specialite;
+import com.doctopaslibre.mondocteur.entity.Patient;
 import com.doctopaslibre.mondocteur.entity.Utilisateur;
 import com.doctopaslibre.mondocteur.model.parcours.DemandeParcours;
 import com.doctopaslibre.mondocteur.model.parcours.OffrePraticien;
@@ -97,7 +98,7 @@ class ParcoursServiceTest {
     }
 
     private static ProfilPatient patient(String abonnement, Coordonnees position) {
-        Utilisateur u = new Utilisateur();
+        Patient u = new Patient();
         u.setId(PATIENT);
         u.setAbonement(abonnement);
         ProfilPatient p = new ProfilPatient(u, position, null);

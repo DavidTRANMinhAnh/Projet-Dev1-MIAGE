@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<!--
+    Types de chirurgie (MedecinProfilController, GET /medecin/chirurgie). Réservé au rôle MEDECIN. US.SP.CHIR.1.
+    Données : medecin (Medecin connecté), types (TypeChirurgie[]), succes / erreur (facultatifs).
+    Aucune case cochée : le médecin n'est pas référencé comme chirurgien.
+-->
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Mes types de chirurgie - DoctoPasLibre</title>
+    <link rel="icon" type="image/svg+xml" th:href="@{/img/logo.svg}">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap">
+    <link rel="stylesheet" th:href="@{/css/entete.css}">
+    <link rel="stylesheet" th:href="@{/css/disponibilites.css}">
+</head>
+<body>
+<header th:replace="~{fragments/entete :: entete}"></header>
+
+<main class="conteneur">
+    <h1>Mes types de chirurgie</h1>
+    <div class="succes" th:if="${succes}" th:text="${succes}">Message de succès</div>
+    <div class="alerte" th:if="${erreur}" th:text="${erreur}">Message d'erreur</div>
+
+    <section class="carte">
+        <p>Cochez le ou les types de chirurgie dans lesquels vous voulez être référencé pour la recherche des patients.</p>
+        <form th:action="@{/medecin/chirurgie}" method="post">
+            <div class="champ" th:each="t : ${types}">
+                <label>
+                    <input type="checkbox" name="types" th:value="${t.name()}" th:checked="${medecin.estReferenceEn(t)}">
+                    <span th:text="${t.name() == 'ORTHOPEDIQUE'} ? 'Chirurgie orthopédique' : 'Chirurgie cardiaque'">Chirurgie cardiaque</span>
+                </label>
+            </div>
+            <button type="submit" class="bouton bouton-principal">Enregistrer</button>
+        </form>
+    </section>
+
+    <a class="bouton" th:href="@{/medecin}">Retour à mon espace</a>
+</main>
+
+</body>
+</html>

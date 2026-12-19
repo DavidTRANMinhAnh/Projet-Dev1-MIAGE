@@ -31,6 +31,23 @@ public class Pratique {
     @Column(name = "referancer", length = 50)
     private String referancer;
 
+    // ----- Méthodes du diagramme UML -----
+
+    /** US.M.2 : change l'honoraire de cette spécialité (colonne texte en base). */
+    public void modifierHonoraire(double honoraire) {
+        this.honoraire = String.valueOf(honoraire);
+    }
+
+    /** US.M.7 : mise en avant sponsorisée. */
+    public void activerPremium() {
+        this.premium = "true";
+    }
+
+    /** US.M.7 */
+    public void desactiverPremium() {
+        this.premium = "false";
+    }
+
     public PratiqueId getId() {
         return id;
     }

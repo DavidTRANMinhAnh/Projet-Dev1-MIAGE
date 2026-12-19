@@ -35,6 +35,23 @@ public class Indisponibilite {
     @JoinColumn(name = "codespe", nullable = false)
     private Specialite codespe;
 
+    /**
+     * Le créneau tombe-t-il pendant cette indisponibilité ? (diagramme UML)
+     * Sans heures, toute la journée est bloquée ; avec heures, elles s'appliquent à chaque jour de la période.
+     */
+    public boolean couvre(com.doctopaslibre.mondocteur.model.Calendrier creneau) {
+        if (creneau == null || datedebut == null || datefin == null) {
+            return false;
+        }
+        if (creneau.getDateR().isBefore(datedebut) || creneau.getDateR().isAfter(datefin)) {
+            return false;
+        }
+        if (heuredebut == null || heurefin == null) {
+            return true;
+        }
+        return creneau.getHeureD().isBefore(heurefin) && creneau.getHeureFin().isAfter(heuredebut);
+    }
+
     public Integer getId() {
         return id;
     }

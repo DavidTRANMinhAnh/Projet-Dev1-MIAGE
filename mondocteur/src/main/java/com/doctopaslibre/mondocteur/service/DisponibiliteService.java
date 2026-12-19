@@ -139,6 +139,16 @@ public class DisponibiliteService {
         return patient;
     }
 
+    /**
+     * Vrai si le patient connecté est abonné Santé+ (sert à l'affichage des pages).
+     * Le contrôle à l'enregistrement reste la vraie protection.
+     */
+    public boolean estSantePlus(String email) {
+        return utilisateurRepository.findByAdressemailIgnoreCase(email)
+                .filter(u -> u instanceof Patient p && Abonnement.SANTE_PLUS.correspond(p.getAbonement()))
+                .isPresent();
+    }
+
     // Le patient connecté, retrouvé par son e-mail
     private Utilisateur patient(String email) {
         return utilisateurRepository.findByAdressemailIgnoreCase(email)

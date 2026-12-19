@@ -77,3 +77,6 @@ bin/
 # virtual machine crash logs, see http://www.java.com/en/download/help/error_hotspot.xml
 hs_err_pid*
 replay_pid*
+
+# Diplômes déposés par les médecins (US.M.4), si l appli est lancée depuis la racine
+diplomes/

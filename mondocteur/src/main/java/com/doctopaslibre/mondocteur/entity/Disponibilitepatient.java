@@ -32,6 +32,19 @@ public class Disponibilitepatient {
     @JoinColumn(name = "code_1", nullable = false)
     private Utilisateur code1;
 
+    /** Le créneau tient-il entièrement dans cette disponibilité du patient ? (diagramme UML) */
+    public boolean contient(com.doctopaslibre.mondocteur.model.Calendrier creneau) {
+        if (creneau == null || heuredebut == null || heurefin == null) {
+            return false;
+        }
+        boolean memeJour = dated != null
+                ? dated.equals(creneau.getDateR())
+                : joursemaine != null && creneau.getDateR().getDayOfWeek()
+                        .getDisplayName(java.time.format.TextStyle.FULL, java.util.Locale.FRENCH)
+                        .equalsIgnoreCase(joursemaine);
+        return memeJour && !creneau.getHeureD().isBefore(heuredebut) && !creneau.getHeureFin().isAfter(heurefin);
+    }
+
     public Integer getId() {
         return id;
     }

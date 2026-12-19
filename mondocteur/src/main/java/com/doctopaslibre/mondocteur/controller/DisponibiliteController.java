@@ -43,6 +43,15 @@ public class DisponibiliteController {
     }
 
     /**
+     * Ajouté au modèle de chaque page de ce contrôleur : vrai si le patient est Santé+.
+     * Sinon la page affiche un message à la place du formulaire.
+     */
+    @ModelAttribute("santePlus")
+    public boolean santePlus(Principal principal) {
+        return principal != null && disponibiliteService.estSantePlus(principal.getName());
+    }
+
+    /**
      * GET /patient/disponibilites
      * Affiche la page avec la liste des disponibilités et un formulaire vide.
      */
