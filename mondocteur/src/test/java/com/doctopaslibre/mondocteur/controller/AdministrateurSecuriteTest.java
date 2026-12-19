@@ -281,7 +281,7 @@ class AdministrateurSecuriteTest {
                         .param("prenom", "Paul").param("nom", "Martin").param("email", "dr.martin@test.fr")
                         .param("motDePasse", "Medecin#Docto2026").param("confirmation", "Medecin#Docto2026")
                         .param("cgu", "true"))
-           .andExpect(redirectedUrl("/connexion?inscrit"));
+           .andExpect(redirectedUrl("/connexion?inscrit&medecin"));
         Utilisateur medecin = utilisateurRepository.findByAdressemailIgnoreCase("dr.martin@test.fr").orElseThrow();
         org.junit.jupiter.api.Assertions.assertEquals("MEDECIN", medecin.getRole());
         org.junit.jupiter.api.Assertions.assertEquals("10101010101", ((Medecin) medecin).getNumeroRpps());

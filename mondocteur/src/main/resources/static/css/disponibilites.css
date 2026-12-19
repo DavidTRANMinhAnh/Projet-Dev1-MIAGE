@@ -195,3 +195,23 @@ a.bouton {
     border-radius: 4px;
     margin-bottom: 20px;
 }
+
+/* Fenêtre (pop-up) au-dessus de la page, ex. dépôt des diplômes dans l'espace médecin */
+dialog.fenetre {
+    max-width: 520px;
+    width: calc(100% - 2rem);
+    border: none;
+    border-radius: 12px;
+    padding: 1.5rem;
+    color: var(--texte);
+    box-shadow: 0 10px 40px rgba(0, 0, 0, 0.25);
+}
+
+dialog.fenetre::backdrop {
+    background: rgba(0, 0, 0, 0.45);
+}
+
+dialog.fenetre h2 {
+    color: var(--sarcelle-fonce);
+    margin-top: 0;
+}

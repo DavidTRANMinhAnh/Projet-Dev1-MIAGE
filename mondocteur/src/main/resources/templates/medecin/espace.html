@@ -14,6 +14,8 @@
 
 <main class="conteneur">
     <h1>Mon espace médecin</h1>
+    <div class="succes" th:if="${succes}" th:text="${succes}">Message de succès</div>
+    <div class="alerte" th:if="${erreur}" th:text="${erreur}">Message d'erreur</div>
 
     <section class="carte">
         <h2>Mon agenda</h2>
@@ -40,6 +42,29 @@
     </section>
 
 </main>
+
+<!-- Fenêtre affichée à chaque visite tant qu'aucun diplôme n'est déposé (EspaceController : diplomesManquants) -->
+<dialog class="fenetre" id="fenetreDiplomes" th:if="${diplomesManquants}">
+    <h2>Déposez vos diplômes</h2>
+    <p>Votre compte reste invisible des patients tant qu'un modérateur n'a pas vérifié vos diplômes.</p>
+    <p>Formats acceptés : PDF, PNG, JPG ou JPEG. Taille maximale : 5 Mo. Vous pourrez en ajouter d'autres
+        ensuite dans « Mes diplômes ».</p>
+    <form th:action="@{/medecin/diplomes}" method="post" enctype="multipart/form-data">
+        <input type="hidden" name="depuisEspace" value="true">
+        <div class="champ">
+            <label for="fichierFenetre">Fichier</label>
+            <input type="file" id="fichierFenetre" name="fichier" accept=".pdf,.png,.jpg,.jpeg" required>
+        </div>
+        <div class="actions">
+            <button type="submit" class="bouton bouton-principal">Déposer</button>
+            <!-- formnovalidate : "Plus tard" ferme la fenêtre sans exiger de fichier -->
+            <button type="submit" class="bouton bouton-annuler" formmethod="dialog" formnovalidate>Plus tard</button>
+        </div>
+    </form>
+</dialog>
+<script th:if="${diplomesManquants}">
+    document.getElementById('fenetreDiplomes').showModal();
+</script>
 
 </body>
 </html>

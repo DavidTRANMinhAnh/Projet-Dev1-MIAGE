@@ -45,6 +45,7 @@ public class DiplomeController {
     /** POST /medecin/diplomes : dépose un diplôme (PDF ou image, 5 Mo max). */
     @PostMapping
     public String deposer(@RequestParam(required = false) MultipartFile fichier,
+                          @RequestParam(defaultValue = "false") boolean depuisEspace,
                           Principal principal, RedirectAttributes redirection) {
         try {
             diplomeService.deposer(fichier, principal.getName());
@@ -52,7 +53,8 @@ public class DiplomeController {
         } catch (IllegalArgumentException | IllegalStateException e) {
             redirection.addFlashAttribute("erreur", e.getMessage());
         }
-        return REDIRECTION;
+        // Envoyé depuis la fenêtre de l'espace médecin : on y revient
+        return depuisEspace ? "redirect:/medecin" : REDIRECTION;
     }
 
     /** GET /medecin/diplomes/{id}/fichier : affiche un de SES diplômes. */

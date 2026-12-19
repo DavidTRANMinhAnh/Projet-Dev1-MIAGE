@@ -106,3 +106,8 @@
     .menu { display: none; }
     .compte { margin-left: auto; border: none; }
 }
+
+/* Un élément avec l'attribut hidden reste caché, même si sa classe (ex. .champ) lui donne display: flex */
+[hidden] {
+    display: none !important;
+}

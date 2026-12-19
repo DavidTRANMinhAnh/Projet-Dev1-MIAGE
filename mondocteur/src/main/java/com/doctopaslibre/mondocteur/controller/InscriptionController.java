@@ -96,6 +96,7 @@ public class InscriptionController {
             model.addAttribute("raisonSociale", raisonSociale);
             return VUE;
         }
-        return "redirect:/connexion?inscrit";
+        // Médecin : la page de connexion lui rappelle de déposer ses diplômes
+        return role == Role.MEDECIN ? "redirect:/connexion?inscrit&medecin" : "redirect:/connexion?inscrit";
     }
 }

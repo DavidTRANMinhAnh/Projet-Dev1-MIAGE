@@ -61,15 +61,20 @@
                        th:max="${#temporals.format(#temporals.createToday(), 'yyyy-MM-dd')}" required autocomplete="bday">
             </div>
 
-            <div class="champ" id="blocRaisonSociale" th:if="${professionnel}">
+            <!-- État de départ calculé par le serveur (médecin par défaut) ; le script le met à jour quand le choix change -->
+            <th:block th:if="${professionnel}" th:with="labo=${role != null and role.name() == 'LABORATOIRE'}">
+            <div class="champ" id="blocRaisonSociale" th:hidden="${!labo}">
                 <label for="raisonSociale">Raison sociale du laboratoire</label>
-                <input type="text" id="raisonSociale" name="raisonSociale" th:value="${raisonSociale}" maxlength="50" autocomplete="organization">
+                <input type="text" id="raisonSociale" name="raisonSociale" th:value="${raisonSociale}" maxlength="50"
+                       autocomplete="organization" th:required="${labo}">
             </div>
 
-            <div class="champ" id="blocRpps" th:if="${professionnel}">
+            <div class="champ" id="blocRpps" th:hidden="${labo}">
                 <label for="numeroRpps">Numéro RPPS (11 chiffres)</label>
-                <input type="text" id="numeroRpps" name="numeroRpps" th:value="${numeroRpps}" inputmode="numeric" maxlength="14">
+                <input type="text" id="numeroRpps" name="numeroRpps" th:value="${numeroRpps}" inputmode="numeric" maxlength="14"
+                       th:required="${!labo}">
             </div>
+            </th:block>
 
             <div class="champ">
                 <label for="email">Adresse e-mail</label>

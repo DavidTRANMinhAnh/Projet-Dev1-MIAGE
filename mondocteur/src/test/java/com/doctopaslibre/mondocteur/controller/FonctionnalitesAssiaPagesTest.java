@@ -3,6 +3,7 @@ package com.doctopaslibre.mondocteur.controller;
 import static org.hamcrest.Matchers.containsString;
 import static org.hamcrest.Matchers.not;
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestBuilders.formLogin;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.user;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
@@ -10,6 +11,7 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.flash;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.redirectedUrl;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import java.time.LocalDate;
@@ -22,6 +24,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.mock.web.MockMultipartFile;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.request.RequestPostProcessor;
 import org.springframework.transaction.annotation.Transactional;
@@ -55,6 +58,7 @@ class FonctionnalitesAssiaPagesTest {
 
     @Autowired private MockMvc mvc;
     @Autowired private EntityManager entityManager;
+    @Autowired private PasswordEncoder passwordEncoder;
     @Autowired private UtilisateurRepository utilisateurRepository;
     @Autowired private MedecinRepository medecinRepository;
     @Autowired private DiplomerRepository diplomerRepository;
@@ -123,6 +127,35 @@ class FonctionnalitesAssiaPagesTest {
 
         relire();
         assertEquals(StatutVerification.VALIDE, medecinRepository.findById(martin.getId()).orElseThrow().getStatutVerification());
+    }
+
+    @Test
+    void laFenetreDesDiplomesSAfficheTantQuAucunDiplomeNEstDepose() throws Exception {
+        martin();
+
+        mvc.perform(get("/medecin").with(MEDECIN))
+           .andExpect(status().isOk())
+           .andExpect(content().string(containsString("id=\"fenetreDiplomes\"")));
+
+        // Dépôt depuis la fenêtre : retour sur l'espace, puis plus de fenêtre
+        mvc.perform(multipart("/medecin/diplomes")
+                        .file(new MockMultipartFile("fichier", "doctorat.pdf", "application/pdf", "%PDF-1.4".getBytes()))
+                        .param("depuisEspace", "true").with(MEDECIN).with(csrf()))
+           .andExpect(redirectedUrl("/medecin"))
+           .andExpect(flash().attribute("succes", containsString("Diplôme déposé")));
+        mvc.perform(get("/medecin").with(MEDECIN))
+           .andExpect(content().string(not(containsString("id=\"fenetreDiplomes\""))));
+    }
+
+    @Test
+    void unMedecinArriveSurSonEspaceApresLaConnexion() throws Exception {
+        Medecin m = martin();
+        m.setMdp(passwordEncoder.encode("Cardio#Docto2026"));
+        utilisateurRepository.save(m);
+
+        mvc.perform(formLogin("/connexion").userParameter("email").passwordParam("motDePasse")
+                        .user("dr.martin@test.fr").password("Cardio#Docto2026"))
+           .andExpect(redirectedUrl("/medecin"));
     }
 
     @Test

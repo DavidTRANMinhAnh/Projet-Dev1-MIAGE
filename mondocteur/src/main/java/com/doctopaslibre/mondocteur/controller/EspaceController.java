@@ -6,6 +6,9 @@ import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
 
+import com.doctopaslibre.mondocteur.entity.Medecin;
+import com.doctopaslibre.mondocteur.model.StatutVerification;
+import com.doctopaslibre.mondocteur.service.DiplomeService;
 import com.doctopaslibre.mondocteur.service.DisponibiliteService;
 
 /**
@@ -17,9 +20,11 @@ import com.doctopaslibre.mondocteur.service.DisponibiliteService;
 public class EspaceController {
 
     private final DisponibiliteService disponibiliteService;
+    private final DiplomeService diplomeService;
 
-    public EspaceController(DisponibiliteService disponibiliteService) {
+    public EspaceController(DisponibiliteService disponibiliteService, DiplomeService diplomeService) {
         this.disponibiliteService = disponibiliteService;
+        this.diplomeService = diplomeService;
     }
 
     /** L'espace patient indique si "Mes disponibilités" est réservé aux abonnés Santé+. */
@@ -29,8 +34,18 @@ public class EspaceController {
         return "patient/espace";
     }
 
+    /** Espace médecin : une fenêtre demande les diplômes tant qu'aucun n'est déposé (compte pas encore validé). */
     @GetMapping("/medecin")
-    public String medecin() {
+    public String medecin(Model model, Principal principal) {
+        boolean manquants;
+        try {
+            Medecin medecin = diplomeService.medecin(principal.getName());
+            manquants = medecin.getStatutVerification() != StatutVerification.VALIDE
+                    && diplomeService.diplomes(medecin.getId()).isEmpty();
+        } catch (IllegalArgumentException e) {
+            manquants = false; // compte introuvable : pas de fenêtre
+        }
+        model.addAttribute("diplomesManquants", manquants);
         return "medecin/espace";
     }
 

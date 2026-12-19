@@ -55,15 +55,22 @@ public class SecurityConfig {
     /**
      * Redirection après une connexion réussie :
      *  - un administrateur arrive toujours sur /admin/utilisateurs ;
+     *  - un médecin revient sur la page qu'il voulait ouvrir, sinon sur son espace /medecin
+     *    (où une fenêtre lui demande ses diplômes s'il n'en a déposé aucun) ;
      *  - les autres reviennent sur la page qu'ils voulaient ouvrir, sinon sur l'accueil.
      */
     private AuthenticationSuccessHandler apresConnexion() {
         SavedRequestAwareAuthenticationSuccessHandler parDefaut = new SavedRequestAwareAuthenticationSuccessHandler();
         parDefaut.setDefaultTargetUrl("/");
+        SavedRequestAwareAuthenticationSuccessHandler medecin = new SavedRequestAwareAuthenticationSuccessHandler();
+        medecin.setDefaultTargetUrl("/medecin");
 
         return (requete, reponse, authentification) -> {
             if (UtilisateurConnecteAdvice.estAdmin(authentification)) {
                 reponse.sendRedirect(requete.getContextPath() + "/admin/utilisateurs");
+            } else if (authentification.getAuthorities().stream()
+                    .anyMatch(a -> ("ROLE_" + Role.MEDECIN.name()).equals(a.getAuthority()))) {
+                medecin.onAuthenticationSuccess(requete, reponse, authentification);
             } else {
                 parDefaut.onAuthenticationSuccess(requete, reponse, authentification);
             }
