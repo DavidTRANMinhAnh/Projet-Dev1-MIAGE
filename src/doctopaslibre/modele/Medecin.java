@@ -128,16 +128,79 @@ public class Medecin extends Utilisateur
 	 * Méthodes du UML (à définir plus tard).
 	 */
 
-	/*----- US.M.1 -----*/
+	/*----- US.M.1 : activer / désactiver ses spécialités -----*/
+	// DÉCISION SANS ACCORD : UNE SPÉCIALITÉ ACTIVÉE EST UNE Pratique AVEC actif = true. DÉSACTIVER MET actif = false ET GARDE LA Pratique. AVANT : MÉTHODES VIDES.
+	// DÉCISION SANS ACCORD : SEULES LES SPÉCIALITÉS DE LA PHASE 1 SONT ACCEPTÉES (Specialite.phase1()). AVANT : RIEN.
+	// DÉCISION SANS ACCORD : À L'ACTIVATION, L'HONORAIRE VAUT 0 TANT QUE LE MÉDECIN NE L'A PAS DÉFINI (US.M.2, SYLVAIN). AVANT : RIEN.
 	public void activerSpecialite (Specialite spe)
 		{
-		// A définir plus tard (US.M.1, Assia).
+		if (!Specialite.estPhase1(spe))
+			return;
+
+		Pratique p = this.trouverPratique(spe);
+
+		if (p == null)
+			this.pratiques.add(new Pratique(this, spe, 0));
+		else
+			p.setActif(true);
 		}
 
-	/*----- US.M.1 -----*/
+	/*----- US.M.1 : la spécialité n'apparaît plus dans les recherches (la pratique est gardée) -----*/
 	public void desactiverSpecialite (Specialite spe)
 		{
-		// A définir plus tard (US.M.1, Assia).
+		Pratique p = this.trouverPratique(spe);
+
+		if (p != null)
+			p.setActif(false);
+		}
+
+	/*----- La spécialité est-elle activée ? -----*/
+	public boolean estActive (Specialite spe)
+		{
+		Pratique p = this.trouverPratique(spe);
+
+		return p != null && p.isActif();
+		}
+
+	/*----- Les spécialités activées (dans l'ordre où elles ont été activées) -----*/
+	public List<Specialite> getSpecialitesActives ()
+		{
+		List<Specialite> liste = new ArrayList<>();
+
+		for (Pratique p : this.pratiques)
+			if (p.isActif())
+				liste.add(p.getSpecialite());
+
+		return liste;
+		}
+
+	/*----- Retourne la pratique de cette spécialité, null si le médecin ne l'a jamais activée -----*/
+	private Pratique trouverPratique (Specialite spe)
+		{
+		if (spe == null)
+			return null;
+
+		for (Pratique p : this.pratiques)
+			if (p.getSpecialite().equals(spe))
+				return p;
+
+		return null;
+		}
+
+	/*----- Filtre pour la recherche (US.P.S.7) : ne garde que les médecins qui ont cette spécialité ACTIVÉE. spe null : aucun résultat -----*/
+	// DÉCISION SANS ACCORD : CE FILTRE NE REGARDE PAS SI LE MÉDECIN EST VALIDÉ PAR UN MODÉRATEUR (estValide()) : C'EST À LA RECHERCHE DE SYLVAIN DE COMBINER LES DEUX FILTRES. AVANT : RIEN.
+	public static List<Medecin> filtrerParSpecialite (List<Medecin> medecins, Specialite spe)
+		{
+		List<Medecin> resultat = new ArrayList<>();
+
+		if (medecins == null || spe == null)
+			return resultat;
+
+		for (Medecin m : medecins)
+			if (m != null && m.estActive(spe))
+				resultat.add(m);
+
+		return resultat;
 		}
 
 	/*----- US.M.2 -----*/

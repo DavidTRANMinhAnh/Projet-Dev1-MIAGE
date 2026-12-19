@@ -1,5 +1,6 @@
 package doctopaslibre.modele;
 
+import doctopaslibre.securite.ControleAcces;
 import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
@@ -185,6 +186,28 @@ public class Patient extends Utilisateur
 			ordre = b.getCreneau().getHeureD().compareTo(a.getCreneau().getHeureD());
 
 		return ordre;
+		}
+
+	/*----- US.P.S.11 : espace documents -----*/
+	// DÉCISION SANS ACCORD : ON RÉUTILISE consulterDocuments() DE HIBA (DOCUMENTS ÉCRITS PAR LE PATIENT + DOCUMENTS PARTAGÉS AVEC LUI). AVANT : RIEN POUR L'ESPACE DOCUMENTS.
+	// DÉCISION SANS ACCORD : L'ACCÈS SUIT ControleAcces.peutConsulterDossier : LE PATIENT LUI-MÊME OU UN MÉDECIN VALIDÉ QUI LE SUIT. AVANT : RIEN.
+	// DÉCISION SANS ACCORD : AUCUNE VÉRIFICATION DE L'ABONNEMENT : L'ESPACE EST OUVERT À TOUS LES PATIENTS, Y COMPRIS EN COMPTE GRATUIT (SANTE). AVANT : RIEN.
+	public List<Document> consulterEspaceDocuments (Utilisateur demandeur)
+		{
+		if (!ControleAcces.peutConsulterDossier(demandeur, this))
+			return new ArrayList<>();
+
+		return this.consulterDocuments();
+		}
+
+	/*----- US.P.S.11 : ouvrir ou télécharger un document de l'espace : retourne son lien, ou null si l'accès est refusé ou si le document n'est pas dans l'espace -----*/
+	// DÉCISION SANS ACCORD : OUVRIR ET TÉLÉCHARGER UTILISENT LE MÊME LIEN (Document.getLien()) ; C'EST L'INTERFACE QUI CHOISIT D'AFFICHER OU DE TÉLÉCHARGER. AVANT : RIEN.
+	public String ouvrirDocument (Utilisateur demandeur, Document doc)
+		{
+		if (doc == null || !this.consulterEspaceDocuments(demandeur).contains(doc))
+			return null;
+
+		return doc.getLien();
 		}
 
 	/*----- US.P.S.12 : noter un praticien -----*/
